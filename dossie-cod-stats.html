@@ -1,0 +1,2331 @@
+<title>Dossiê COD Stats</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap"
+/>
+
+<style>
+  /* ===================================================================
+     TOKENS
+
+     Projeto escuro por origem — o produto é um painel de shooter. Por
+     isso :root carrega a paleta escura, e o tema claro entra pelos dois
+     caminhos que o visualizador pode tomar: preferência do sistema
+     (media query, protegida contra o carimbo explícito de escuro) e
+     escolha explícita ([data-theme="light"]).
+
+     A cor tem significado fixo na página inteira:
+       --accent  azul   → o sistema funcionando conforme projetado
+       --flag    âmbar  → um defeito encontrado durante a construção
+       --good    verde  → verificação que passou
+     O âmbar não aparece em nenhum outro contexto. Quando ele surge, é
+     porque algo deu errado ali.
+     =================================================================== */
+  :root {
+    --ground: #0e1218;
+    --surface: #151b24;
+    --raised: #1c242f;
+    --sunken: #0a0e13;
+    --hairline: rgba(233, 240, 248, 0.09);
+    --hairline-strong: rgba(233, 240, 248, 0.16);
+
+    --ink: #eef1f5;
+    --ink-2: #a7b2c1;
+    --ink-3: #6d7a8b;
+
+    --accent: #3987e5;
+    --accent-soft: rgba(57, 135, 229, 0.14);
+    --accent-line: rgba(57, 135, 229, 0.32);
+
+    --flag: #e0733f;
+    --flag-soft: rgba(224, 115, 63, 0.13);
+    --flag-line: rgba(224, 115, 63, 0.3);
+
+    --good: #35b07a;
+    --good-soft: rgba(53, 176, 122, 0.14);
+    --warn: #d9a441;
+    --bad: #d9584f;
+
+    --seq-1: #8ab8f0;
+    --seq-2: #6aa1e9;
+    --seq-3: #4f8ce2;
+    --seq-4: #3a76d1;
+    --seq-5: #2c60b0;
+    --seq-6: #234c8c;
+    --seq-7: #1b3a6b;
+
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
+
+    --font-display: "Archivo", "Segoe UI", system-ui, sans-serif;
+    --font-body: "Source Serif 4", Georgia, "Times New Roman", serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+    --measure: 67ch;
+    color-scheme: dark;
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --ground: #eceef2;
+      --surface: #ffffff;
+      --raised: #f4f6f9;
+      --sunken: #e3e7ed;
+      --hairline: rgba(16, 21, 28, 0.11);
+      --hairline-strong: rgba(16, 21, 28, 0.2);
+
+      --ink: #10151c;
+      --ink-2: #48535f;
+      --ink-3: #74808e;
+
+      --accent: #1c62b5;
+      --accent-soft: rgba(28, 98, 181, 0.09);
+      --accent-line: rgba(28, 98, 181, 0.26);
+
+      --flag: #ab4a18;
+      --flag-soft: rgba(171, 74, 24, 0.08);
+      --flag-line: rgba(171, 74, 24, 0.26);
+
+      --good: #16764b;
+      --good-soft: rgba(22, 118, 75, 0.1);
+      --warn: #8a6412;
+      --bad: #b3352c;
+
+      --seq-1: #a9c8ef;
+      --seq-2: #85aee6;
+      --seq-3: #6194da;
+      --seq-4: #427cc9;
+      --seq-5: #2f64a9;
+      --seq-6: #234e86;
+      --seq-7: #1a3b66;
+
+      --shadow: 0 1px 2px rgba(16, 21, 28, 0.06), 0 8px 24px -14px rgba(16, 21, 28, 0.22);
+      color-scheme: light;
+    }
+  }
+
+  :root[data-theme="light"] {
+    --ground: #eceef2;
+    --surface: #ffffff;
+    --raised: #f4f6f9;
+    --sunken: #e3e7ed;
+    --hairline: rgba(16, 21, 28, 0.11);
+    --hairline-strong: rgba(16, 21, 28, 0.2);
+
+    --ink: #10151c;
+    --ink-2: #48535f;
+    --ink-3: #74808e;
+
+    --accent: #1c62b5;
+    --accent-soft: rgba(28, 98, 181, 0.09);
+    --accent-line: rgba(28, 98, 181, 0.26);
+
+    --flag: #ab4a18;
+    --flag-soft: rgba(171, 74, 24, 0.08);
+    --flag-line: rgba(171, 74, 24, 0.26);
+
+    --good: #16764b;
+    --good-soft: rgba(22, 118, 75, 0.1);
+    --warn: #8a6412;
+    --bad: #b3352c;
+
+    --seq-1: #a9c8ef;
+    --seq-2: #85aee6;
+    --seq-3: #6194da;
+    --seq-4: #427cc9;
+    --seq-5: #2f64a9;
+    --seq-6: #234e86;
+    --seq-7: #1a3b66;
+
+    --shadow: 0 1px 2px rgba(16, 21, 28, 0.06), 0 8px 24px -14px rgba(16, 21, 28, 0.22);
+    color-scheme: light;
+  }
+
+  /* =================================================================== */
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 17px;
+    line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- Casca ------------------------------------------------- */
+
+  .shell {
+    display: grid;
+    grid-template-columns: 1fr;
+    max-width: 1360px;
+    margin: 0 auto;
+  }
+
+  @media (min-width: 1120px) {
+    .shell {
+      grid-template-columns: 246px minmax(0, 1fr);
+      gap: 52px;
+    }
+  }
+
+  /* ---------- Índice lateral ---------------------------------------- */
+
+  .rail {
+    display: none;
+  }
+
+  @media (min-width: 1120px) {
+    .rail {
+      display: block;
+      position: sticky;
+      top: 0;
+      align-self: start;
+      max-height: 100vh;
+      overflow-y: auto;
+      padding: 40px 0 40px 32px;
+      border-right: 1px solid var(--hairline);
+    }
+  }
+
+  .rail-mark {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 0 0 20px;
+  }
+
+  .rail-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .rail-link {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 10px;
+    padding: 7px 12px 7px 10px;
+    border-left: 2px solid transparent;
+    color: var(--ink-2);
+    text-decoration: none;
+    font-family: var(--font-display);
+    font-size: 13.5px;
+    line-height: 1.3;
+    transition: color 0.15s, border-color 0.15s, background 0.15s;
+  }
+
+  .rail-link:hover {
+    color: var(--ink);
+    background: var(--accent-soft);
+  }
+
+  .rail-link[aria-current="true"] {
+    color: var(--ink);
+    border-left-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .rail-metric {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+
+  .rail-foot {
+    margin-top: 28px;
+    padding: 14px 12px 0 10px;
+    border-top: 1px solid var(--hairline);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.75;
+    color: var(--ink-3);
+  }
+
+  /* ---------- Coluna principal -------------------------------------- */
+
+  /* A prosa fica em ~67ch por legibilidade; painéis, tabelas e diagramas
+     ocupam a coluna inteira. O teto de 920px impede que essa diferença vire
+     um vazio enorme à direita nas telas largas. */
+  .main {
+    min-width: 0;
+    max-width: 920px;
+    padding: 0 24px 96px;
+  }
+
+  @media (min-width: 1120px) {
+    .main {
+      padding: 0 32px 120px 0;
+    }
+  }
+
+  section {
+    scroll-margin-top: 24px;
+    padding-top: 68px;
+  }
+
+  .prose {
+    max-width: var(--measure);
+  }
+
+  .prose p {
+    margin: 0 0 1.05em;
+    color: var(--ink-2);
+  }
+
+  .prose p strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .prose > :last-child {
+    margin-bottom: 0;
+  }
+
+  /* ---------- Tipografia -------------------------------------------- */
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 12px;
+  }
+
+  .eyebrow--flag {
+    color: var(--flag);
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2.4rem, 5.4vw, 3.7rem);
+    line-height: 1.02;
+    letter-spacing: -0.028em;
+    margin: 0 0 20px;
+    text-wrap: balance;
+    color: var(--ink);
+  }
+
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.5rem, 2.9vw, 2rem);
+    line-height: 1.14;
+    letter-spacing: -0.018em;
+    margin: 0 0 18px;
+    text-wrap: balance;
+    color: var(--ink);
+  }
+
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.08rem;
+    line-height: 1.3;
+    letter-spacing: -0.008em;
+    margin: 2em 0 0.6em;
+    color: var(--ink);
+  }
+
+  h4 {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 0 0 10px;
+  }
+
+  .lede {
+    font-size: 1.16rem;
+    line-height: 1.56;
+    color: var(--ink-2);
+  }
+
+  a {
+    color: var(--accent);
+  }
+
+  /* ---------- Abertura ---------------------------------------------- */
+
+  .hero {
+    padding-top: 52px;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    border: 1px solid var(--hairline);
+    border-radius: 999px;
+    padding: 5px 12px;
+    margin-bottom: 26px;
+  }
+
+  .hero-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--good);
+  }
+
+  .thesis {
+    max-width: var(--measure);
+    margin: 30px 0 0;
+    padding: 20px 0 20px 22px;
+    border-left: 2px solid var(--accent);
+    font-size: 1.13rem;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+
+  .thesis em {
+    font-style: normal;
+    color: var(--accent);
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+    gap: 1px;
+    background: var(--hairline);
+    border: 1px solid var(--hairline);
+    border-radius: 3px;
+    margin-top: 40px;
+    overflow: hidden;
+  }
+
+  .fact {
+    background: var(--surface);
+    padding: 15px 16px;
+  }
+
+  .fact-n {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fact-l {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.05em;
+    color: var(--ink-3);
+    margin-top: 3px;
+  }
+
+  /* ---------- Blocos ------------------------------------------------ */
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 4px;
+    box-shadow: var(--shadow);
+  }
+
+  .note {
+    max-width: var(--measure);
+    margin: 26px 0;
+    padding: 16px 18px;
+    border: 1px solid var(--hairline);
+    border-left: 2px solid var(--accent);
+    border-radius: 3px;
+    background: var(--accent-soft);
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+
+  .note--flag {
+    border-left-color: var(--flag);
+    background: var(--flag-soft);
+  }
+
+  .note strong {
+    color: var(--ink);
+  }
+
+  pre {
+    margin: 22px 0;
+    padding: 16px 18px;
+    background: var(--sunken);
+    border: 1px solid var(--hairline);
+    border-radius: 4px;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.66;
+    color: var(--ink-2);
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.87em;
+    color: var(--ink);
+    background: var(--raised);
+    border: 1px solid var(--hairline);
+    border-radius: 3px;
+    padding: 0.1em 0.36em;
+  }
+
+  pre code {
+    background: none;
+    border: 0;
+    padding: 0;
+    font-size: inherit;
+    color: inherit;
+  }
+
+  .c-key { color: var(--accent); }
+  .c-cmt { color: var(--ink-3); font-style: italic; }
+  .c-str { color: var(--good); }
+  .c-bad { color: var(--flag); }
+
+  /* ---------- Tabelas ----------------------------------------------- */
+
+  .scroll {
+    overflow-x: auto;
+    margin: 22px 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-display);
+    font-size: 13.5px;
+  }
+
+  th {
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--hairline-strong);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--hairline);
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .row-you {
+    background: var(--accent-soft);
+  }
+
+  /* ---------- Fichas ------------------------------------------------ */
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    line-height: 1;
+    padding: 4px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--hairline);
+    background: var(--raised);
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  .chip--good {
+    color: var(--good);
+    background: var(--good-soft);
+    border-color: transparent;
+  }
+
+  .chip--flag {
+    color: var(--flag);
+    background: var(--flag-soft);
+    border-color: transparent;
+  }
+
+  .chip--accent {
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-color: transparent;
+  }
+
+  /* ---------- Diagrama do pipeline ---------------------------------- */
+
+  .diagram {
+    margin: 30px 0;
+    padding: 26px 24px 20px;
+  }
+
+  .diagram svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .dg-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    fill: var(--ink-3);
+    text-transform: uppercase;
+  }
+
+  .dg-table {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    fill: var(--ink-2);
+  }
+
+  .dg-title {
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 600;
+    fill: var(--ink);
+  }
+
+  .dg-note {
+    font-family: var(--font-display);
+    font-size: 11.5px;
+    fill: var(--ink-3);
+  }
+
+  /* ---------- Demo embutida ----------------------------------------- */
+
+  .demo {
+    margin: 30px 0 0;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+
+  .demo-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 9px 14px;
+    background: var(--raised);
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .demo-dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .demo-dots i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--hairline-strong);
+  }
+
+  .demo-url {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+
+  .demo-live {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .tabs {
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--hairline);
+    background: var(--surface);
+  }
+
+  .tab {
+    appearance: none;
+    background: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    padding: 12px 16px;
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-3);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.15s, border-color 0.15s;
+  }
+
+  .tab:hover {
+    color: var(--ink-2);
+  }
+
+  .tab[aria-selected="true"] {
+    color: var(--ink);
+    border-bottom-color: var(--accent);
+  }
+
+  .view {
+    padding: 20px;
+  }
+
+  .view[hidden] {
+    display: none;
+  }
+
+  .grid-kpi {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(158px, 1fr));
+    gap: 12px;
+  }
+
+  .kpi {
+    background: var(--raised);
+    border: 1px solid var(--hairline);
+    border-radius: 4px;
+    padding: 13px 15px;
+  }
+
+  .kpi-l {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .kpi-v {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.72rem;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin-top: 5px;
+    line-height: 1;
+  }
+
+  .kpi-d {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    margin-top: 7px;
+    color: var(--ink-3);
+  }
+
+  .kpi-d b {
+    font-weight: 500;
+  }
+
+  .up { color: var(--good); }
+  .down { color: var(--bad); }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  @media (min-width: 760px) {
+    .grid-2 {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .card {
+    background: var(--raised);
+    border: 1px solid var(--hairline);
+    border-radius: 4px;
+    padding: 15px;
+  }
+
+  .card-h {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--ink);
+    margin: 0 0 2px;
+  }
+
+  .card-s {
+    font-family: var(--font-display);
+    font-size: 11.5px;
+    color: var(--ink-3);
+    margin: 0 0 14px;
+  }
+
+  .donut-wrap {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+
+  .donut-hole {
+    position: relative;
+    width: 152px;
+    height: 152px;
+    flex: none;
+  }
+
+  .donut-mid {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .donut-mid b {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.42rem;
+    font-weight: 600;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  .donut-mid span {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-3);
+  }
+
+  .legend {
+    flex: 1;
+    min-width: 150px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .legend li {
+    display: grid;
+    grid-template-columns: 10px 1fr auto auto;
+    align-items: center;
+    gap: 9px;
+    font-family: var(--font-display);
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+
+  .legend i {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+  }
+
+  .legend b {
+    color: var(--ink);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .legend em {
+    font-style: normal;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-3);
+    width: 46px;
+    text-align: right;
+  }
+
+  .bars {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .bar {
+    display: grid;
+    grid-template-columns: 62px 1fr 44px;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+
+  /* Track e fill são <span>: sem display:block, largura e altura não se
+     aplicam (regra de elemento inline) e o preenchimento não pinta nada.
+     O track escapa por ser item de grid — que blockifica —, mas o fill
+     está dentro dele e não escapa. */
+  .bar-track {
+    display: block;
+    height: 15px;
+    background: var(--sunken);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    display: block;
+    height: 100%;
+    border-radius: 2px;
+  }
+
+  .bar-v {
+    text-align: right;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .metric-tabs {
+    display: flex;
+    gap: 3px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  .mt {
+    appearance: none;
+    border: 1px solid var(--hairline);
+    background: var(--surface);
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    padding: 4px 10px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s;
+  }
+
+  .mt:hover {
+    color: var(--ink-2);
+  }
+
+  .mt[aria-pressed="true"] {
+    color: var(--ink);
+    border-color: var(--accent-line);
+    background: var(--accent-soft);
+  }
+
+  .chart {
+    width: 100%;
+    height: auto;
+    display: block;
+    overflow: visible;
+  }
+
+  .ax {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    fill: var(--ink-3);
+  }
+
+  .filters {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  select {
+    appearance: none;
+    background: var(--raised);
+    color: var(--ink);
+    border: 1px solid var(--hairline);
+    border-radius: 3px;
+    padding: 6px 26px 6px 10px;
+    font-family: var(--font-display);
+    font-size: 12.5px;
+    cursor: pointer;
+    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
+      linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position: calc(100% - 14px) 52%, calc(100% - 9px) 52%;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+  }
+
+  .demo-empty {
+    padding: 26px 12px;
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: 13px;
+    color: var(--ink-3);
+  }
+
+  /* ---------- Cartões de recomendação ------------------------------- */
+
+  .rec {
+    background: var(--raised);
+    border: 1px solid var(--hairline);
+    border-radius: 4px;
+    padding: 16px;
+  }
+
+  .rec + .rec {
+    margin-top: 12px;
+  }
+
+  .rec-top {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 9px;
+  }
+
+  .rec-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 15px;
+    line-height: 1.3;
+    color: var(--ink);
+    margin: 0 0 6px;
+  }
+
+  .rec-action {
+    font-family: var(--font-display);
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--ink-2);
+    margin: 0 0 14px;
+  }
+
+  .narr {
+    border: 1px solid var(--accent-line);
+    background: var(--accent-soft);
+    border-radius: 3px;
+    padding: 11px 13px;
+    margin-bottom: 14px;
+  }
+
+  .narr-h {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 6px;
+  }
+
+  .narr p {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+
+  .factor {
+    border: 1px solid var(--hairline);
+    border-radius: 3px;
+    padding: 10px 12px;
+  }
+
+  .factor + .factor {
+    margin-top: 8px;
+  }
+
+  .factor-h {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .factor-n {
+    font-family: var(--font-display);
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .factor-v {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .factor-b {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-3);
+  }
+
+  .factor-x {
+    font-family: var(--font-display);
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--ink-3);
+    margin: 7px 0 9px;
+  }
+
+  .factor-bar {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .factor-track {
+    display: block;
+    flex: 1;
+    height: 3px;
+    background: var(--sunken);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  /* Mesmo motivo do .bar-fill: sem display:block não pinta. */
+  .factor-fill {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+  }
+
+  .factor-c {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-3);
+    width: 92px;
+    text-align: right;
+  }
+
+  .rec-foot {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--hairline);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-3);
+  }
+
+  .rec-foot b {
+    color: var(--ink-2);
+    font-weight: 500;
+  }
+
+  /* ---------- Transcrição do chat ----------------------------------- */
+
+  .turn + .turn {
+    margin-top: 18px;
+  }
+
+  .ask {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .ask span {
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-line);
+    border-radius: 10px 10px 2px 10px;
+    padding: 8px 13px;
+    font-family: var(--font-display);
+    font-size: 13.5px;
+    color: var(--ink);
+    max-width: 78%;
+  }
+
+  .say {
+    margin-top: 9px;
+    background: var(--raised);
+    border: 1px solid var(--hairline);
+    border-radius: 10px 10px 10px 2px;
+    padding: 10px 13px;
+    font-family: var(--font-display);
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--ink-2);
+    max-width: 88%;
+  }
+
+  .meta {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 8px;
+    padding-left: 2px;
+  }
+
+  .meta-note {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-3);
+    font-style: italic;
+  }
+
+  /* ---------- Defeitos ---------------------------------------------- */
+
+  .defect {
+    border: 1px solid var(--hairline);
+    border-left: 2px solid var(--flag);
+    border-radius: 3px;
+    background: var(--surface);
+    padding: 20px 22px;
+    margin: 20px 0;
+  }
+
+  .defect-n {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--flag);
+    margin: 0 0 8px;
+  }
+
+  .defect h3 {
+    margin: 0 0 10px;
+    font-size: 1.02rem;
+  }
+
+  .defect p {
+    margin: 0 0 0.85em;
+    font-size: 0.95rem;
+    color: var(--ink-2);
+  }
+
+  .defect > :last-child {
+    margin-bottom: 0;
+  }
+
+  .defect pre {
+    margin: 14px 0;
+  }
+
+  .fix {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--hairline);
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    color: var(--ink-2);
+  }
+
+  .fix b {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--good);
+    display: block;
+    margin-bottom: 5px;
+  }
+
+  /* ---------- Comparativo ------------------------------------------- */
+
+  .versus {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1px;
+    background: var(--hairline);
+    border: 1px solid var(--hairline);
+    border-radius: 3px;
+    overflow: hidden;
+    margin: 24px 0;
+  }
+
+  @media (min-width: 700px) {
+    .versus {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .versus > div {
+    background: var(--surface);
+    padding: 16px 18px;
+  }
+
+  .versus h4 {
+    margin-bottom: 8px;
+  }
+
+  .versus p {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+
+  /* ---------- Rodapé ------------------------------------------------ */
+
+  .foot {
+    margin-top: 78px;
+    padding-top: 26px;
+    border-top: 1px solid var(--hairline);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1.9;
+    color: var(--ink-3);
+    max-width: var(--measure);
+  }
+
+  .theme-btn {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 20;
+    appearance: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid var(--hairline-strong);
+    background: var(--surface);
+    color: var(--ink-2);
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    display: grid;
+    place-content: center;
+    font-family: var(--font-mono);
+    font-size: 14px;
+  }
+
+  .theme-btn:hover {
+    color: var(--ink);
+  }
+</style>
+
+<div class="shell">
+  <!-- ================= ÍNDICE ================= -->
+  <nav class="rail" aria-label="Seções">
+    <p class="rail-mark">COD Stats · dossiê</p>
+    <ul class="rail-list" id="rail"></ul>
+    <div class="rail-foot">
+      TypeScript · React 19<br />
+      Express 5 · Prisma<br />
+      Ollama qwen2.5:14b<br />
+      <span style="color: var(--ink-3); opacity: 0.7">102 arquivos · 16.286 linhas</span>
+    </div>
+  </nav>
+
+  <main class="main">
+    <!-- ================= ABERTURA ================= -->
+    <header class="hero" id="abertura">
+      <span class="hero-tag"><i class="hero-dot"></i>Projeto de portfólio · roda local</span>
+
+      <h1>Um painel de gestão disfarçado de placar de Call of Duty</h1>
+
+      <div class="prose">
+        <p class="lede">
+          Pedidos viram partidas, clientes viram jogadores, priorização de carteira vira
+          recomendação de treino. O tema é pretexto — a estrutura é a de um painel corporativo, e
+          as decisões de arquitetura são as mesmas.
+        </p>
+      </div>
+
+      <blockquote class="thesis">
+        A decisão mais importante aqui não é SPA contra SSR. É <em>separar a carga analítica do
+        painel da carga transacional do sistema</em> — e, tendo separado, admitir na tela que o
+        número tem idade.
+      </blockquote>
+
+      <div class="facts" id="facts"></div>
+    </header>
+
+    <!-- ================= DADOS ================= -->
+    <section id="dados">
+      <p class="eyebrow">Arquitetura de dados</p>
+      <h2>Duas camadas de tabelas, de propósito</h2>
+
+      <div class="prose">
+        <p>
+          A Visão Geral pede K/D médio, taxa de vitória e ranking de top jogadores. Servir isso
+          agregando <code>match_participants</code> a cada carregamento significa varrer a tabela
+          que mais cresce do sistema, no exato momento em que alguém está olhando para a tela.
+        </p>
+        <p>
+          Um job pré-agrega uma vez; a tela lê linhas prontas. Em SQLite com dez mil linhas isso é
+          irrelevante — <strong>o ponto é que a forma esteja certa antes de o volume chegar.</strong>
+        </p>
+      </div>
+
+      <div class="panel diagram">
+        <svg viewBox="0 0 860 292" role="img" aria-label="Diagrama: tabelas transacionais alimentam um job de rollup que reescreve o read model, lido pelo dashboard">
+          <!-- coluna 1: transacional -->
+          <text class="dg-label" x="8" y="16">Transacional · só cresce</text>
+          <rect x="8" y="28" width="222" height="126" rx="4" fill="var(--sunken)" stroke="var(--hairline-strong)" />
+          <text class="dg-table" x="24" y="54">matches</text>
+          <text class="dg-table" x="24" y="76">match_participants</text>
+          <text class="dg-table" x="24" y="98">match_weapon_usages</text>
+          <line x1="24" y1="112" x2="214" y2="112" stroke="var(--hairline)" />
+          <text class="dg-note" x="24" y="132">9.600 participações</text>
+          <text class="dg-note" x="24" y="147">21.145 usos de arma</text>
+
+          <!-- seta 1 -->
+          <line x1="238" y1="91" x2="296" y2="91" stroke="var(--accent)" stroke-width="1.5" />
+          <path d="M296 91 L288 87 L288 95 Z" fill="var(--accent)" />
+          <text class="dg-label" x="238" y="80" fill="var(--accent)">lê em lotes</text>
+
+          <!-- coluna 2: job -->
+          <rect x="304" y="46" width="180" height="90" rx="4" fill="var(--accent-soft)" stroke="var(--accent-line)" />
+          <text class="dg-title" x="320" y="72">job de rollup</text>
+          <text class="dg-note" x="320" y="92">idempotente</text>
+          <text class="dg-note" x="320" y="108">transacional</text>
+          <text class="dg-note" x="320" y="124">auditado em rollup_runs</text>
+
+          <!-- seta 2 -->
+          <line x1="492" y1="91" x2="550" y2="91" stroke="var(--accent)" stroke-width="1.5" />
+          <path d="M550 91 L542 87 L542 95 Z" fill="var(--accent)" />
+          <text class="dg-label" x="492" y="80" fill="var(--accent)">reescreve</text>
+
+          <!-- coluna 3: read model -->
+          <text class="dg-label" x="558" y="16">Read model · reescrito</text>
+          <rect x="558" y="28" width="238" height="126" rx="4" fill="var(--sunken)" stroke="var(--hairline-strong)" />
+          <text class="dg-table" x="574" y="54">player_daily_stats</text>
+          <text class="dg-table" x="574" y="76">player_mode_stats</text>
+          <text class="dg-table" x="574" y="98">player_weapon_stats</text>
+          <line x1="574" y1="112" x2="780" y2="112" stroke="var(--hairline)" />
+          <text class="dg-note" x="574" y="132">24.970 linhas agregadas</text>
+          <text class="dg-note" x="574" y="147">gravadas em 1,2s</text>
+
+          <!-- consumo -->
+          <line x1="677" y1="160" x2="677" y2="196" stroke="var(--hairline-strong)" stroke-width="1.5" />
+          <path d="M677 196 L673 188 L681 188 Z" fill="var(--ink-3)" />
+          <rect x="558" y="200" width="238" height="46" rx="4" fill="var(--surface)" stroke="var(--hairline-strong)" />
+          <text class="dg-title" x="574" y="220">Dashboard</text>
+          <text class="dg-note" x="574" y="236">nunca toca a tabela quente</text>
+
+          <!-- o custo -->
+          <rect x="8" y="200" width="476" height="46" rx="4" fill="var(--flag-soft)" stroke="var(--flag-line)" />
+          <text class="dg-label" x="24" y="220" fill="var(--flag)">O preço assumido</text>
+          <text class="dg-note" x="24" y="236" fill="var(--ink-2)">consistência eventual — por isso a tela declara a idade do dado</text>
+
+          <text class="dg-note" x="8" y="278">Em Postgres o corpo do job vira INSERT … SELECT … GROUP BY. A forma — janela, idempotência, auditoria — não muda.</text>
+        </svg>
+      </div>
+
+      <div class="note">
+        <strong>O indicador de sincronização não é enfeite.</strong> É a contrapartida honesta
+        dessa decisão: um painel que assume consistência eventual e não informa a idade do dado
+        está mentindo por omissão. O usuário acredita estar vendo agora, e não está.
+      </div>
+    </section>
+
+    <!-- ================= DEMO ================= -->
+    <section id="painel">
+      <p class="eyebrow">O produto</p>
+      <h2>O painel, com os dados reais congelados</h2>
+
+      <div class="prose">
+        <p>
+          Uma fotografia das respostas da API, tirada da base de 800 partidas simuladas. Os
+          filtros funcionam, os gráficos são os mesmos, e a conversa do assistente é uma gravação
+          literal — incluindo o turno em que a verificação de ancoragem entrou em ação.
+        </p>
+      </div>
+
+      <div class="demo">
+        <div class="demo-bar">
+          <div class="demo-dots"><i></i><i></i><i></i></div>
+          <span class="demo-url">localhost:5173</span>
+          <span class="demo-live" id="demo-stamp"></span>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Telas do painel">
+          <button class="tab" role="tab" data-view="overview" aria-selected="true">Visão Geral</button>
+          <button class="tab" role="tab" data-view="matches" aria-selected="false">Partidas</button>
+          <button class="tab" role="tab" data-view="weapons" aria-selected="false">Armas &amp; Loadouts</button>
+          <button class="tab" role="tab" data-view="recs" aria-selected="false">Recomendações IA</button>
+          <button class="tab" role="tab" data-view="chat" aria-selected="false">Assistente</button>
+        </div>
+
+        <div class="view" data-view="overview" role="tabpanel"></div>
+        <div class="view" data-view="matches" role="tabpanel" hidden></div>
+        <div class="view" data-view="weapons" role="tabpanel" hidden></div>
+        <div class="view" data-view="recs" role="tabpanel" hidden></div>
+        <div class="view" data-view="chat" role="tabpanel" hidden></div>
+      </div>
+    </section>
+
+    <!-- ================= MOTOR ================= -->
+    <section id="motor">
+      <p class="eyebrow">Motor de recomendação</p>
+      <h2>Regra de negócio calcula; o modelo só narra</h2>
+
+      <div class="prose">
+        <p>
+          Isso é quase sempre <strong>scoring por regra</strong>, não Machine Learning. Ranking
+          supervisionado exigiria histórico de "a recomendação estava certa?", que não existe no
+          início de nenhum produto. E regra é explicável e ajustável pelo time de negócio sem
+          retreinar nada.
+        </p>
+      </div>
+
+      <pre><code><span class="c-cmt">// Cada regra é função pura sobre um snapshot. Sem banco, sem relógio, sem LLM.</span>
+score = 100 × <span class="c-key">gravidade</span> × <span class="c-key">confiança</span> × <span class="c-key">relevância</span>
+
+<span class="c-key">gravidade</span>   quanto a métrica está fora do esperado
+<span class="c-key">confiança</span>   quanto a amostra sustenta a conclusão
+<span class="c-key">relevância</span>  quanto isso pesa na rotina do jogador</code></pre>
+
+      <div class="prose">
+        <p>
+          Os três existem por motivos distintos e nenhum é opcional. Sem <strong>confiança</strong>,
+          o motor diz "sua precisão com escopeta está péssima" com base em 8 tiros. Sem
+          <strong>relevância</strong>, um problema grave numa arma de 2% das kills enterra um
+          problema moderado na arma principal. <strong>Gravidade</strong> sozinha ordena por
+          indignação, não por prioridade.
+        </p>
+      </div>
+
+      <div class="versus">
+        <div>
+          <h4>O que o motor faz</h4>
+          <p>
+            Calcula o score, define a prioridade, ordena a lista, escolhe a ação sugerida, mede a
+            amostra e diz quais regras não conseguiram concluir.
+          </p>
+        </div>
+        <div>
+          <h4>O que o LLM faz</h4>
+          <p>
+            Recebe tudo isso pronto e escreve duas frases explicando. Não decide, não ordena, não
+            calcula, não arredonda.
+          </p>
+        </div>
+      </div>
+
+      <div class="note">
+        <strong>O teste de que a fronteira está no lugar certo:</strong> com o Ollama desligado, o
+        painel inteiro continua completo e correto — só os textos explicativos somem, e a
+        interface diz por quê. Uma narração que cite um número ausente dos dados calculados é
+        descartada inteira.
+      </div>
+
+      <div class="prose">
+        <p>
+          A tela também mostra <strong>as regras que não concluíram e por quê</strong>. Ausência de
+          alerta não é ausência de problema — muitas vezes é só amostra insuficiente para afirmar
+          qualquer coisa, e um motor que só exibe o que encontrou parece onisciente.
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= ASSISTENTE ================= -->
+    <section id="assistente">
+      <p class="eyebrow">Assistente conversacional</p>
+      <h2>O modelo decide o quê perguntar; o sistema decide de quem é o dado</h2>
+
+      <div class="versus">
+        <div>
+          <h4>RAG — descartado aqui</h4>
+          <p>
+            Serve a conteúdo não estruturado e estável: manuais, políticas. É péssimo para
+            "quantas partidas joguei hoje", porque o índice é uma cópia, e cópia envelhece.
+          </p>
+        </div>
+        <div>
+          <h4>Function calling — adotado</h4>
+          <p>
+            Sete ferramentas com parâmetros tipados disparam consultas reais no momento da
+            pergunta. O dado é o dado, não uma representação dele.
+          </p>
+        </div>
+      </div>
+
+      <div class="prose">
+        <p>
+          A parte que importa está na assinatura das ferramentas: <strong>nenhuma aceita
+          identificador de jogador.</strong> O <code>playerId</code> é injetado pelo servidor no
+          momento da execução — o parâmetro não existe na assinatura que o modelo enxerga.
+        </p>
+      </div>
+
+      <pre><code><span class="c-cmt">// O contexto vem do middleware de identidade, nunca do modelo.</span>
+<span class="c-key">interface</span> ToolContext { playerId: <span class="c-key">string</span>; gamertag: <span class="c-key">string</span> }
+
+<span class="c-cmt">// O schema exposto ao LLM só tem isto:</span>
+parameters: { dias: <span class="c-key">integer</span>, limite: <span class="c-key">integer</span> }
+             <span class="c-cmt">↑ nenhum campo de identidade, em nenhuma das 7 ferramentas</span>
+
+<span class="c-cmt">// Na execução:</span>
+listWeaponStats(periodOf(dias), <span class="c-str">ctx.playerId</span>)
+                                <span class="c-cmt">↑ servidor</span></code></pre>
+
+      <div class="note">
+        <strong>Isso é a diferença entre controle de acesso e pedido educado.</strong> Escrever no
+        prompt "mostre apenas os dados do usuário logado" é um pedido a um sistema probabilístico,
+        vulnerável a prompt injection e a simples erro do modelo. Aqui não existe caminho de
+        código que atenda, porque o parâmetro nunca esteve ao alcance dele.
+      </div>
+
+      <div class="prose">
+        <p>
+          A interface expõe <strong>cada chamada de ferramenta</strong> sob a resposta: qual
+          função, com quais argumentos, quanto demorou, se voltou dado. Um chat sobre dados que só
+          exibe o texto pede confiança cega — não há como distinguir um número consultado de um
+          número inventado. A aba <em>Assistente</em> acima tem a transcrição real.
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= DEFEITOS ================= -->
+    <section id="defeitos">
+      <p class="eyebrow eyebrow--flag">Encontrados durante a construção</p>
+      <h2>Três defeitos, na ordem em que apareceram</h2>
+
+      <div class="prose">
+        <p>
+          Estes valem mais que o código. Os três eram silenciosos: nenhum quebrava nada, nenhum
+          aparecia em log de erro, e nenhum teria sido encontrado sem olhar o resultado.
+        </p>
+      </div>
+
+      <article class="defect">
+        <p class="defect-n">Defeito 1 · método</p>
+        <h3>A análise de tendência estava medindo ruído</h3>
+        <p>
+          A primeira versão usava regressão linear sobre o K/D diário. Ela concluiu que Team
+          Deathmatch — o <em>melhor</em> modo do jogador, K/D 1,68 — estava em queda acentuada, e
+          enterrou o sinal real de Search &amp; Destroy em prioridade baixa.
+        </p>
+        <p>Dois erros somados:</p>
+        <pre><code><span class="c-bad">1. Média de razões não é a razão do todo</span>
+   dia A: 1 kill,  0 mortes → K/D 1,00
+   dia B: 10 kills, 20 mortes → K/D 0,50
+   média das razões  = 0,75
+   razão dos dois dias = 11/20 = <span class="c-str">0,55</span>  ← a conta certa
+
+<span class="c-bad">2. Regressão sem peso trata 1 partida como 8</span>
+   um dia vago com uma partida sortuda vira ponto de
+   alavanca e move a inclinação inteira</code></pre>
+        <div class="fix">
+          <b>Correção</b>
+          Comparação entre metades agregadas do período, somando kills e mortes antes de dividir.
+          O peso por volume passa a ser automático. Team Deathmatch sumiu da lista; Search &amp;
+          Destroy apareceu corretamente, 0,93 → 0,67.
+        </div>
+      </article>
+
+      <article class="defect">
+        <p class="defect-n">Defeito 2 · biblioteca</p>
+        <h3><code>z.coerce.boolean()</code> transforma <code>"false"</code> em <code>true</code></h3>
+        <p>
+          A aba "Minhas armas" mostrava o meta global: 2.628 kills com a MP7 em 30 dias —
+          impossível para um jogador com 90 partidas. O cliente enviava
+          <code>global=false</code> na querystring, e em querystring todo valor é string.
+        </p>
+        <pre><code>Boolean(<span class="c-str">"false"</span>) === <span class="c-bad">true</span>
+
+<span class="c-cmt">// resultado: um parâmetro booleano que nunca consegue ser falso</span></code></pre>
+        <div class="fix">
+          <b>Correção</b>
+          Lista explícita de representações textuais aceitas, e rejeição do resto — em vez de
+          adivinhar. Só apareceu porque abri a tela no navegador; nenhum teste de tipo pegaria.
+        </div>
+      </article>
+
+      <article class="defect">
+        <p class="defect-n">Defeito 3 · o modelo ignorou a instrução</p>
+        <h3>O assistente inventou "68%" numa pergunta de acompanhamento</h3>
+        <pre><code>Usuário: <span class="c-str">"qual arma eu mais uso?"</span>
+Modelo:  chama a ferramenta → "M4A1, 232 kills"   <span class="c-str">✓ correto</span>
+
+Usuário: <span class="c-str">"e qual a minha precisão com ela?"</span>
+Modelo:  <span class="c-bad">não chama ferramenta nenhuma</span> → "68%"
+                                          <span class="c-bad">↑ real: 34,2%</span></code></pre>
+        <p>
+          O prompt de sistema mandava explicitamente chamar uma ferramenta antes de responder.
+          Foi ignorado. O modelo tinha o nome da arma no histórico, concluiu que já "sabia" do que
+          se tratava, e produziu um número plausível do nada.
+        </p>
+        <div class="fix">
+          <b>Correção estrutural</b>
+          Todo número da resposta é conferido contra os números que passaram pelo retorno das
+          ferramentas naquele turno. Número sem origem reprova a resposta: o sistema injeta uma
+          correção explícita e força nova consulta. Se reincidir, a resposta é substituída por uma
+          admissão de que não sabe. Hoje a mesma sequência devolve 34,2%.
+        </div>
+      </article>
+
+      <div class="note note--flag">
+        <strong>A lição dos três, e do terceiro em especial:</strong> prompt é mitigação, não
+        mecanismo. Toda regra que precisa valer sempre tem de existir em código, fora do alcance
+        do modelo.
+      </div>
+    </section>
+
+    <!-- ================= SEED ================= -->
+    <section id="dados-falsos">
+      <p class="eyebrow">Base de dados</p>
+      <h2>Os dados são simulados, não sorteados</h2>
+
+      <div class="prose">
+        <p>
+          O seed não gera linhas soltas: simula partidas mantendo invariantes, verificadas a cada
+          execução. Base sorteada com valores independentes tem placar que não fecha com o
+          scoreboard e precisão sem relação com a arma — qualquer análise em cima disso é teatro.
+        </p>
+      </div>
+
+      <pre><code><span class="c-cmt">Invariantes verificadas a cada seed:</span>
+  <span class="c-str">✓</span> mortes do time A == kills do time B (e vice-versa)
+  <span class="c-str">✓</span> em TDM/Kill Confirmed o placar deriva das kills do time
+  <span class="c-str">✓</span> acertos derivam das kills e do time-to-kill da arma
+  <span class="c-str">✓</span> tiros derivam dos acertos e da precisão efetiva
+  <span class="c-str">✓</span> soma das kills por arma == kills do jogador
+
+<span class="c-cmt">Sinais plantados de propósito, para o motor ter o que encontrar:</span>
+  precisão com SNIPER a <span class="c-bad">78%</span> do esperado para a arma
+  K/D em Search &amp; Destroy caindo ao longo do período
+  loadout "Fantasma Silencioso" com sinergia ruim</code></pre>
+
+      <div class="prose">
+        <p>
+          Sem os sinais plantados, um motor de recomendação honesto não teria nada verdadeiro a
+          dizer, e a demonstração cairia na tentação de gerar conselho genérico. A semente é fixa,
+          então a base é reproduzível entre máquinas.
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= ESCALA ================= -->
+    <section id="escala">
+      <p class="eyebrow">Limites conhecidos</p>
+      <h2>O que eu faria diferente com volume real</h2>
+
+      <div class="prose">
+        <p>
+          Nada abaixo é surpresa descoberta depois — são trocas assumidas, anotadas no código no
+          momento em que foram feitas.
+        </p>
+      </div>
+
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Hoje</th>
+              <th>Com volume real</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Agregação e ordenação em TypeScript</td><td>GROUP BY no banco; ranking materializado por período</td></tr>
+            <tr><td>SQLite local</td><td>Postgres com réplica de leitura e row-level security</td></tr>
+            <tr><td>Rollup manual ou no seed</td><td>Cron ou worker de fila, incremental</td></tr>
+            <tr><td>Catálogo em memória do processo</td><td>Redis com TTL ou invalidação por evento</td></tr>
+            <tr><td>Polling a cada 45s</td><td>Polling + canal de eventos só para alerta crítico</td></tr>
+            <tr><td>Histórico do chat na requisição</td><td>Persistido, com usuario_id vindo do servidor</td></tr>
+            <tr><td>Usuário fixo simulado</td><td>OAuth2/SSO — só muda a origem do identificador</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note">
+        <strong>Fora de escopo por decisão, não por esquecimento:</strong> autenticação real,
+        deploy em nuvem e integração com a API da Activision. Mas a <em>autorização</em> está no
+        lugar desde o primeiro commit — toda consulta deriva o dono de um middleware no servidor,
+        e trocar por JWT é substituir o corpo de uma função.
+      </div>
+
+      <div class="prose">
+        <p>
+          O que falta de verdade: <strong>suíte de testes automatizados</strong>. As regras do
+          motor são funções puras sobre um snapshot exatamente para serem testáveis sem banco, e
+          as invariantes do seed já rodam a cada execução — mas não há suíte. É o próximo passo, e
+          o mais barato dado o desenho atual.
+        </p>
+      </div>
+    </section>
+
+    <footer class="foot">
+      Painel, motor de recomendação e assistente rodam localmente.<br />
+      Modelo de linguagem via Ollama — nenhum dado sai da máquina.<br />
+      <span style="opacity: 0.65">Dados desta página: fotografia real da API, congelada no build.</span>
+    </footer>
+  </main>
+</div>
+
+<button class="theme-btn" id="theme" type="button" aria-label="Alternar tema claro e escuro">◐</button>
+
+<script type="application/json" id="snapshot">{"generatedAt":"2026-08-21T15:32:26.797Z","meta":{"owner":{"playerId":"ply_owner","gamertag":"R1C4RD0_BR","platform":"PC"},"dataRange":{"from":"2026-05-24T15:06:53.000Z","to":"2026-08-21T13:30:06.611Z"},"maps":14,"modes":6},"overview":{"period":{"from":"2026-07-23T03:00:00.000Z","to":"2026-08-22T02:59:59.999Z","days":30},"kpis":{"totalMatches":{"value":90,"previousValue":95,"changePct":-5.3,"betterWhen":"HIGHER"},"avgKd":{"value":1.12,"previousValue":1.17,"changePct":-4.3,"betterWhen":"HIGHER"},"winRate":{"value":45.6,"previousValue":46.3,"changePct":-1.5,"betterWhen":"HIGHER"},"scorePerMinute":{"value":163.8,"previousValue":159.8,"changePct":2.5,"betterWhen":"HIGHER"}},"resultDistribution":[{"result":"WIN","matches":40,"share":44.4},{"result":"LOSS","matches":48,"share":53.3},{"result":"DRAW","matches":2,"share":2.2}],"killsByWeaponCategory":[{"category":"ASSAULT_RIFLE","kills":233,"share":33.9},{"category":"SMG","kills":203,"share":29.5},{"category":"SNIPER","kills":90,"share":13.1},{"category":"LMG","kills":88,"share":12.8},{"category":"PISTOL","kills":71,"share":10.3},{"category":"MARKSMAN","kills":2,"share":0.3}],"sync":{"lastSyncedAt":"2026-08-21T14:21:06.611Z","lastRollupAt":"2026-08-21T14:21:09.548Z","matchesSyncedLast24h":20,"totalMatches":800,"staleMinutes":71,"status":"FRESH"},"topPlayers":[{"rank":1,"playerId":"ply_014","gamertag":"Storm_One","platform":"PC","isOwner":false,"matches":100,"kd":2.79,"winRate":47,"scorePerMinute":271.1,"accuracy":30.3,"kdTrend":0.0005},{"rank":2,"playerId":"ply_048","gamertag":"Raven_GG","platform":"PC","isOwner":false,"matches":67,"kd":2.44,"winRate":53,"scorePerMinute":217.5,"accuracy":44.5,"kdTrend":-0.0141},{"rank":3,"playerId":"ply_010","gamertag":"Nova_99","platform":"PC","isOwner":false,"matches":44,"kd":2.21,"winRate":53.4,"scorePerMinute":192.6,"accuracy":41.6,"kdTrend":-0.0387},{"rank":4,"playerId":"ply_020","gamertag":"Echo","platform":"PC","isOwner":false,"matches":81,"kd":2.03,"winRate":50.6,"scorePerMinute":255.3,"accuracy":46.7,"kdTrend":0.0479},{"rank":5,"playerId":"ply_009","gamertag":"Raven","platform":"PLAYSTATION","isOwner":false,"matches":109,"kd":1.9,"winRate":48.6,"scorePerMinute":190.9,"accuracy":34,"kdTrend":0.0166},{"rank":6,"playerId":"ply_012","gamertag":"Nomad","platform":"XBOX","isOwner":false,"matches":94,"kd":1.87,"winRate":52.1,"scorePerMinute":238.5,"accuracy":47.9,"kdTrend":-0.0169},{"rank":7,"playerId":"ply_007","gamertag":"Raven_Ops","platform":"XBOX","isOwner":false,"matches":81,"kd":1.68,"winRate":48.8,"scorePerMinute":217.4,"accuracy":28.7,"kdTrend":-0.0164},{"rank":8,"playerId":"ply_038","gamertag":"Frost","platform":"PC","isOwner":false,"matches":42,"kd":1.63,"winRate":54.8,"scorePerMinute":205.8,"accuracy":41.2,"kdTrend":0.0336},{"rank":20,"playerId":"ply_owner","gamertag":"R1C4RD0_BR","platform":"PC","isOwner":true,"matches":90,"kd":1.12,"winRate":45.6,"scorePerMinute":163.8,"accuracy":27.4,"kdTrend":0.0026}],"ownerRank":20,"rankedPlayers":49},"me":{"gamertag":"R1C4RD0_BR","platform":"PC","totals":{"matches":288,"wins":135,"losses":150,"draws":3,"kills":2124,"deaths":1900,"assists":874,"kd":1.12,"kda":1.35,"winRate":47.4,"accuracy":26.9,"headshotRate":21.2,"scorePerMinute":160.2,"timePlayedSec":176293,"consistency":1.128},"byMode":[{"mode":"DOMINATION","matches":70,"wins":32,"kd":1.24,"winRate":45.7,"accuracy":26.2,"scorePerMinute":178.6},{"mode":"TEAM_DEATHMATCH","matches":70,"wins":36,"kd":1.68,"winRate":53.6,"accuracy":27.4,"scorePerMinute":249.5},{"mode":"HARDPOINT","matches":48,"wins":19,"kd":0.62,"winRate":39.6,"accuracy":27.2,"scorePerMinute":120.2},{"mode":"SEARCH_AND_DESTROY","matches":48,"wins":25,"kd":0.8,"winRate":52.1,"accuracy":26.8,"scorePerMinute":94.8},{"mode":"KILL_CONFIRMED","matches":30,"wins":11,"kd":0.85,"winRate":36.7,"accuracy":26.4,"scorePerMinute":200.8},{"mode":"CONTROL","matches":22,"wins":12,"kd":0.98,"winRate":54.5,"accuracy":27.8,"scorePerMinute":143.7}],"byWeapon":[{"weaponId":"wpn_m4a1","weaponName":"M4A1","category":"ASSAULT_RIFLE","kills":669,"matches":73,"accuracy":35.1,"headshotRate":21.4,"killsPerMinute":1.08,"usageShare":31.5},{"weaponId":"wpn_mp7","weaponName":"MP7","category":"SMG","kills":617,"matches":80,"accuracy":29.6,"headshotRate":17.8,"killsPerMinute":0.86,"usageShare":29},{"weaponId":"wpn_pkm","weaponName":"PKM","category":"LMG","kills":320,"matches":72,"accuracy":16.5,"headshotRate":17.9,"killsPerMinute":0.54,"usageShare":15.1},{"weaponId":"wpn_barrett","weaponName":"Barrett M82","category":"SNIPER","kills":261,"matches":75,"accuracy":31.9,"headshotRate":37.7,"killsPerMinute":0.42,"usageShare":12.3},{"weaponId":"wpn_m1911","weaponName":"M1911","category":"PISTOL","kills":110,"matches":139,"accuracy":31.1,"headshotRate":19.3,"killsPerMinute":0.72,"usageShare":5.2},{"weaponId":"wpn_glock18","weaponName":"Glock 18","category":"PISTOL","kills":73,"matches":81,"accuracy":25.3,"headshotRate":14.7,"killsPerMinute":0.77,"usageShare":3.4},{"weaponId":"wpn_deagle","weaponName":"Desert Eagle","category":"PISTOL","kills":24,"matches":72,"accuracy":34.5,"headshotRate":29.9,"killsPerMinute":0.31,"usageShare":1.1},{"weaponId":"wpn_mg42","weaponName":"MG42","category":"LMG","kills":12,"matches":4,"accuracy":13.5,"headshotRate":14.5,"killsPerMinute":1.83,"usageShare":0.6},{"weaponId":"wpn_ppsh","weaponName":"PPSh-41","category":"SMG","kills":5,"matches":5,"accuracy":19.7,"headshotRate":15.8,"killsPerMinute":0.62,"usageShare":0.2},{"weaponId":"wpn_awm","weaponName":"AWM","category":"SNIPER","kills":4,"matches":4,"accuracy":35,"headshotRate":42.9,"killsPerMinute":0.53,"usageShare":0.2},{"weaponId":"wpn_g36c","weaponName":"G36C","category":"ASSAULT_RIFLE","kills":4,"matches":3,"accuracy":32.9,"headshotRate":15.4,"killsPerMinute":1.24,"usageShare":0.2},{"weaponId":"wpn_scarh","weaponName":"SCAR-H","category":"ASSAULT_RIFLE","kills":4,"matches":2,"accuracy":36.7,"headshotRate":27.3,"killsPerMinute":1.28,"usageShare":0.2},{"weaponId":"wpn_sks","weaponName":"SKS","category":"MARKSMAN","kills":4,"matches":2,"accuracy":26,"headshotRate":23.1,"killsPerMinute":2.24,"usageShare":0.2},{"weaponId":"wpn_m1014","weaponName":"M1014","category":"SHOTGUN","kills":3,"matches":4,"accuracy":48.6,"headshotRate":5.9,"killsPerMinute":0.56,"usageShare":0.1},{"weaponId":"wpn_m14","weaponName":"M14 EBR","category":"MARKSMAN","kills":3,"matches":4,"accuracy":30.8,"headshotRate":32.1,"killsPerMinute":0.48,"usageShare":0.1},{"weaponId":"wpn_model680","weaponName":"Model 680","category":"SHOTGUN","kills":3,"matches":2,"accuracy":50,"headshotRate":0,"killsPerMinute":1.19,"usageShare":0.1},{"weaponId":"wpn_ksg","weaponName":"KSG-12","category":"SHOTGUN","kills":2,"matches":2,"accuracy":42.3,"headshotRate":18.2,"killsPerMinute":0.73,"usageShare":0.1},{"weaponId":"wpn_m249","weaponName":"M249 SAW","category":"LMG","kills":2,"matches":4,"accuracy":15,"headshotRate":17.4,"killsPerMinute":0.3,"usageShare":0.1},{"weaponId":"wpn_mp5","weaponName":"MP5","category":"SMG","kills":2,"matches":2,"accuracy":25,"headshotRate":17.6,"killsPerMinute":0.93,"usageShare":0.1},{"weaponId":"wpn_fal","weaponName":"FN FAL","category":"ASSAULT_RIFLE","kills":1,"matches":1,"accuracy":38.9,"headshotRate":28.6,"killsPerMinute":0.83,"usageShare":0},{"weaponId":"wpn_vector","weaponName":"Vector .45","category":"SMG","kills":1,"matches":1,"accuracy":23.3,"headshotRate":10,"killsPerMinute":0.97,"usageShare":0},{"weaponId":"wpn_p90","weaponName":"P90","category":"SMG","kills":0,"matches":2,"accuracy":25.9,"headshotRate":7.1,"killsPerMinute":0,"usageShare":0}],"trend":[{"day":"2026-05-24","matches":5,"kd":3.08,"winRate":80,"accuracy":30.4,"scorePerMinute":325.1},{"day":"2026-05-25","matches":2,"kd":1.14,"winRate":50,"accuracy":22.7,"scorePerMinute":132.3},{"day":"2026-05-26","matches":3,"kd":0.73,"winRate":100,"accuracy":29,"scorePerMinute":126.4},{"day":"2026-05-27","matches":3,"kd":0.72,"winRate":33.3,"accuracy":30.5,"scorePerMinute":154.7},{"day":"2026-05-28","matches":3,"kd":1.46,"winRate":33.3,"accuracy":24.8,"scorePerMinute":179.6},{"day":"2026-05-29","matches":2,"kd":1.3,"winRate":100,"accuracy":19.5,"scorePerMinute":154.6},{"day":"2026-05-30","matches":4,"kd":1.32,"winRate":50,"accuracy":31.6,"scorePerMinute":145.4},{"day":"2026-05-31","matches":8,"kd":1.42,"winRate":50,"accuracy":25.9,"scorePerMinute":209.9},{"day":"2026-06-01","matches":2,"kd":1.29,"winRate":0,"accuracy":22.4,"scorePerMinute":151.6},{"day":"2026-06-02","matches":4,"kd":1.17,"winRate":25,"accuracy":30.4,"scorePerMinute":156.8},{"day":"2026-06-03","matches":5,"kd":1.37,"winRate":60,"accuracy":28.6,"scorePerMinute":213.7},{"day":"2026-06-04","matches":5,"kd":0.5,"winRate":60,"accuracy":27.4,"scorePerMinute":105.9},{"day":"2026-06-05","matches":2,"kd":1.09,"winRate":50,"accuracy":23.1,"scorePerMinute":157.9},{"day":"2026-06-06","matches":3,"kd":0.63,"winRate":33.3,"accuracy":33.4,"scorePerMinute":111.6},{"day":"2026-06-07","matches":3,"kd":0.43,"winRate":33.3,"accuracy":24.1,"scorePerMinute":79.4},{"day":"2026-06-08","matches":1,"kd":2.67,"winRate":0,"accuracy":35,"scorePerMinute":169.1},{"day":"2026-06-09","matches":7,"kd":0.63,"winRate":50,"accuracy":24.8,"scorePerMinute":134.6},{"day":"2026-06-10","matches":5,"kd":1.33,"winRate":60,"accuracy":31,"scorePerMinute":167.6},{"day":"2026-06-11","matches":1,"kd":0.4,"winRate":0,"accuracy":18.9,"scorePerMinute":64.9},{"day":"2026-06-12","matches":1,"kd":1.57,"winRate":100,"accuracy":27.4,"scorePerMinute":257.5},{"day":"2026-06-13","matches":6,"kd":2.32,"winRate":83.3,"accuracy":22.5,"scorePerMinute":206.7},{"day":"2026-06-14","matches":4,"kd":0.81,"winRate":50,"accuracy":25.2,"scorePerMinute":179},{"day":"2026-06-15","matches":2,"kd":0.38,"winRate":0,"accuracy":21.6,"scorePerMinute":91.5},{"day":"2026-06-16","matches":4,"kd":1.41,"winRate":75,"accuracy":22.5,"scorePerMinute":181.2},{"day":"2026-06-17","matches":1,"kd":1,"winRate":0,"accuracy":30.8,"scorePerMinute":114.5},{"day":"2026-06-18","matches":4,"kd":0.44,"winRate":25,"accuracy":21.3,"scorePerMinute":113.3},{"day":"2026-06-19","matches":4,"kd":1.06,"winRate":50,"accuracy":26.8,"scorePerMinute":180.1},{"day":"2026-06-20","matches":3,"kd":0.79,"winRate":0,"accuracy":28.8,"scorePerMinute":153.4},{"day":"2026-06-21","matches":3,"kd":1.71,"winRate":33.3,"accuracy":28.8,"scorePerMinute":178},{"day":"2026-06-22","matches":3,"kd":0.4,"winRate":66.7,"accuracy":18.4,"scorePerMinute":62.5},{"day":"2026-06-24","matches":4,"kd":0.4,"winRate":50,"accuracy":19.5,"scorePerMinute":92.8},{"day":"2026-06-25","matches":5,"kd":1.95,"winRate":100,"accuracy":31.5,"scorePerMinute":187.3},{"day":"2026-06-26","matches":4,"kd":0.65,"winRate":25,"accuracy":26.4,"scorePerMinute":99.2},{"day":"2026-06-27","matches":4,"kd":1,"winRate":50,"accuracy":29.8,"scorePerMinute":137.4},{"day":"2026-06-28","matches":1,"kd":1.4,"winRate":100,"accuracy":31.6,"scorePerMinute":187.2},{"day":"2026-06-29","matches":3,"kd":0.86,"winRate":0,"accuracy":28.7,"scorePerMinute":119.6},{"day":"2026-06-30","matches":2,"kd":1.78,"winRate":100,"accuracy":27.7,"scorePerMinute":208.6},{"day":"2026-07-01","matches":2,"kd":1.86,"winRate":50,"accuracy":30.8,"scorePerMinute":243.5},{"day":"2026-07-02","matches":4,"kd":1.59,"winRate":25,"accuracy":33.2,"scorePerMinute":206.5},{"day":"2026-07-03","matches":6,"kd":1.46,"winRate":66.7,"accuracy":32.7,"scorePerMinute":197.3},{"day":"2026-07-04","matches":3,"kd":0.68,"winRate":33.3,"accuracy":25.4,"scorePerMinute":113},{"day":"2026-07-05","matches":2,"kd":1.86,"winRate":50,"accuracy":37.3,"scorePerMinute":234.6},{"day":"2026-07-06","matches":1,"kd":0.5,"winRate":0,"accuracy":19.6,"scorePerMinute":63.1},{"day":"2026-07-07","matches":2,"kd":1.5,"winRate":100,"accuracy":29.2,"scorePerMinute":140},{"day":"2026-07-08","matches":3,"kd":1.21,"winRate":66.7,"accuracy":24.4,"scorePerMinute":208.5},{"day":"2026-07-09","matches":2,"kd":2.33,"winRate":50,"accuracy":35.5,"scorePerMinute":211.9},{"day":"2026-07-10","matches":2,"kd":1,"winRate":0,"accuracy":32.1,"scorePerMinute":207.7},{"day":"2026-07-11","matches":9,"kd":1.29,"winRate":66.7,"accuracy":23.3,"scorePerMinute":173.5},{"day":"2026-07-12","matches":2,"kd":1.2,"winRate":0,"accuracy":30.5,"scorePerMinute":112.7},{"day":"2026-07-13","matches":6,"kd":1.16,"winRate":50,"accuracy":26,"scorePerMinute":175.4},{"day":"2026-07-14","matches":2,"kd":0.71,"winRate":0,"accuracy":28.3,"scorePerMinute":123.6},{"day":"2026-07-15","matches":1,"kd":1.57,"winRate":0,"accuracy":28,"scorePerMinute":166.4},{"day":"2026-07-16","matches":3,"kd":1.53,"winRate":66.7,"accuracy":23.9,"scorePerMinute":181.9},{"day":"2026-07-17","matches":4,"kd":0.63,"winRate":25,"accuracy":31.9,"scorePerMinute":102.3},{"day":"2026-07-18","matches":3,"kd":4.27,"winRate":100,"accuracy":26.4,"scorePerMinute":331.3},{"day":"2026-07-19","matches":4,"kd":0.57,"winRate":0,"accuracy":25.4,"scorePerMinute":104.6},{"day":"2026-07-20","matches":5,"kd":1.21,"winRate":20,"accuracy":25.2,"scorePerMinute":143.4},{"day":"2026-07-21","matches":3,"kd":1.93,"winRate":66.7,"accuracy":31.9,"scorePerMinute":182},{"day":"2026-07-22","matches":3,"kd":0.33,"winRate":0,"accuracy":20.4,"scorePerMinute":81.6},{"day":"2026-07-23","matches":5,"kd":1.19,"winRate":40,"accuracy":27,"scorePerMinute":138.6},{"day":"2026-07-24","matches":3,"kd":0.53,"winRate":0,"accuracy":28.4,"scorePerMinute":78.6},{"day":"2026-07-25","matches":4,"kd":0.68,"winRate":75,"accuracy":28.2,"scorePerMinute":182.8},{"day":"2026-07-26","matches":6,"kd":1.13,"winRate":50,"accuracy":28.1,"scorePerMinute":131.7},{"day":"2026-07-27","matches":2,"kd":0.81,"winRate":50,"accuracy":29.7,"scorePerMinute":167.3},{"day":"2026-07-28","matches":2,"kd":1.82,"winRate":25,"accuracy":22.4,"scorePerMinute":278.2},{"day":"2026-07-29","matches":1,"kd":1.5,"winRate":100,"accuracy":33.1,"scorePerMinute":128.8},{"day":"2026-07-30","matches":1,"kd":0.93,"winRate":0,"accuracy":32.7,"scorePerMinute":251},{"day":"2026-07-31","matches":2,"kd":0.82,"winRate":0,"accuracy":22.1,"scorePerMinute":124.1},{"day":"2026-08-01","matches":4,"kd":1.56,"winRate":37.5,"accuracy":32.1,"scorePerMinute":241.1},{"day":"2026-08-02","matches":2,"kd":0.86,"winRate":50,"accuracy":19.9,"scorePerMinute":139.6},{"day":"2026-08-03","matches":3,"kd":1.4,"winRate":33.3,"accuracy":24,"scorePerMinute":118.1},{"day":"2026-08-04","matches":2,"kd":0.68,"winRate":50,"accuracy":35.3,"scorePerMinute":179.7},{"day":"2026-08-05","matches":2,"kd":1.31,"winRate":50,"accuracy":26.9,"scorePerMinute":153.3},{"day":"2026-08-06","matches":3,"kd":1.05,"winRate":66.7,"accuracy":28.4,"scorePerMinute":252.4},{"day":"2026-08-07","matches":5,"kd":0.58,"winRate":0,"accuracy":27,"scorePerMinute":86},{"day":"2026-08-08","matches":5,"kd":2.32,"winRate":80,"accuracy":27,"scorePerMinute":226.6},{"day":"2026-08-09","matches":3,"kd":1,"winRate":0,"accuracy":24.1,"scorePerMinute":117.7},{"day":"2026-08-10","matches":4,"kd":1.29,"winRate":50,"accuracy":35,"scorePerMinute":190.5},{"day":"2026-08-11","matches":4,"kd":1.2,"winRate":75,"accuracy":32.4,"scorePerMinute":195.6},{"day":"2026-08-12","matches":5,"kd":0.96,"winRate":20,"accuracy":27.7,"scorePerMinute":131.2},{"day":"2026-08-13","matches":1,"kd":0.21,"winRate":100,"accuracy":30,"scorePerMinute":70},{"day":"2026-08-14","matches":2,"kd":1.21,"winRate":100,"accuracy":27.1,"scorePerMinute":258.7},{"day":"2026-08-15","matches":3,"kd":1.08,"winRate":66.7,"accuracy":34.5,"scorePerMinute":231.4},{"day":"2026-08-17","matches":3,"kd":0.72,"winRate":33.3,"accuracy":32,"scorePerMinute":159.6},{"day":"2026-08-18","matches":2,"kd":1.47,"winRate":50,"accuracy":26.3,"scorePerMinute":232.9},{"day":"2026-08-19","matches":7,"kd":1.73,"winRate":57.1,"accuracy":24,"scorePerMinute":214.4},{"day":"2026-08-20","matches":3,"kd":0.87,"winRate":66.7,"accuracy":21.8,"scorePerMinute":110.6},{"day":"2026-08-21","matches":1,"kd":1,"winRate":0,"accuracy":30.7,"scorePerMinute":151.4}]},"matches":[{"matchId":"mtc_000791","mode":"HARDPOINT","mapName":"Shipyard","mapSize":"SMALL","startedAt":"2026-08-21T10:16:06.611Z","durationSec":679,"result":"LOSS","teamScore":164,"enemyScore":250,"kills":7,"deaths":7,"assists":3,"score":1713,"kd":1,"accuracy":30.7,"scorePerMinute":151.4,"topWeaponName":"MP7"},{"matchId":"mtc_000786","mode":"SEARCH_AND_DESTROY","mapName":"Backlot","mapSize":"MEDIUM","startedAt":"2026-08-21T01:32:05.000Z","durationSec":874,"result":"LOSS","teamScore":2,"enemyScore":6,"kills":3,"deaths":3,"assists":1,"score":1212,"kd":1,"accuracy":31.5,"scorePerMinute":104.6,"topWeaponName":"M4A1"},{"matchId":"mtc_000785","mode":"TEAM_DEATHMATCH","mapName":"Scrapyard","mapSize":"MEDIUM","startedAt":"2026-08-21T00:35:59.000Z","durationSec":559,"result":"WIN","teamScore":52,"enemyScore":47,"kills":8,"deaths":7,"assists":3,"score":1313,"kd":1.14,"accuracy":18.4,"scorePerMinute":140.9,"topWeaponName":"PKM"},{"matchId":"mtc_000783","mode":"HARDPOINT","mapName":"Karachi","mapSize":"MEDIUM","startedAt":"2026-08-20T21:21:35.000Z","durationSec":548,"result":"WIN","teamScore":250,"enemyScore":166,"kills":2,"deaths":5,"assists":1,"score":797,"kd":0.4,"accuracy":18.2,"scorePerMinute":87.3,"topWeaponName":"PKM"},{"matchId":"mtc_000779","mode":"CONTROL","mapName":"Nuketown","mapSize":"SMALL","startedAt":"2026-08-20T02:53:19.000Z","durationSec":500,"result":"LOSS","teamScore":1,"enemyScore":3,"kills":2,"deaths":3,"assists":1,"score":415,"kd":0.67,"accuracy":17.4,"scorePerMinute":82.2,"topWeaponName":"PKM"},{"matchId":"mtc_000778","mode":"DOMINATION","mapName":"Dome","mapSize":"SMALL","startedAt":"2026-08-20T02:41:58.000Z","durationSec":705,"result":"WIN","teamScore":200,"enemyScore":123,"kills":10,"deaths":4,"assists":3,"score":2974,"kd":2.5,"accuracy":27,"scorePerMinute":253.1,"topWeaponName":"MP7"},{"matchId":"mtc_000777","mode":"TEAM_DEATHMATCH","mapName":"Scrapyard","mapSize":"MEDIUM","startedAt":"2026-08-20T02:34:47.000Z","durationSec":402,"result":"LOSS","teamScore":58,"enemyScore":75,"kills":18,"deaths":8,"assists":6,"score":2268,"kd":2.25,"accuracy":25.9,"scorePerMinute":338.5,"topWeaponName":"MP7"},{"matchId":"mtc_000775","mode":"SEARCH_AND_DESTROY","mapName":"Backlot","mapSize":"MEDIUM","startedAt":"2026-08-20T01:27:25.000Z","durationSec":1207,"result":"WIN","teamScore":6,"enemyScore":2,"kills":5,"deaths":4,"assists":2,"score":2607,"kd":1.25,"accuracy":28.6,"scorePerMinute":129.6,"topWeaponName":"MP7"},{"matchId":"mtc_000774","mode":"DOMINATION","mapName":"Highrise","mapSize":"LARGE","startedAt":"2026-08-19T23:24:38.000Z","durationSec":752,"result":"LOSS","teamScore":107,"enemyScore":200,"kills":15,"deaths":3,"assists":5,"score":4482,"kd":5,"accuracy":32.5,"scorePerMinute":357.6,"topWeaponName":"M4A1"},{"matchId":"mtc_000770","mode":"SEARCH_AND_DESTROY","mapName":"Karachi","mapSize":"MEDIUM","startedAt":"2026-08-19T04:29:52.000Z","durationSec":726,"result":"WIN","teamScore":6,"enemyScore":2,"kills":1,"deaths":6,"assists":1,"score":623,"kd":0.17,"accuracy":16.9,"scorePerMinute":89.4,"topWeaponName":"PKM"},{"matchId":"mtc_000769","mode":"TEAM_DEATHMATCH","mapName":"Terminal","mapSize":"MEDIUM","startedAt":"2026-08-19T03:49:20.000Z","durationSec":497,"result":"WIN","teamScore":75,"enemyScore":62,"kills":13,"deaths":9,"assists":6,"score":1940,"kd":1.44,"accuracy":17,"scorePerMinute":234.2,"topWeaponName":"PKM"},{"matchId":"mtc_000762","mode":"TEAM_DEATHMATCH","mapName":"Scrapyard","mapSize":"MEDIUM","startedAt":"2026-08-18T21:02:51.000Z","durationSec":488,"result":"LOSS","teamScore":48,"enemyScore":75,"kills":8,"deaths":12,"assists":4,"score":1126,"kd":0.67,"accuracy":18.1,"scorePerMinute":138.4,"topWeaponName":"PKM"},{"matchId":"mtc_000758","mode":"TEAM_DEATHMATCH","mapName":"Shipyard","mapSize":"SMALL","startedAt":"2026-08-18T14:49:51.000Z","durationSec":540,"result":"WIN","teamScore":75,"enemyScore":52,"kills":20,"deaths":7,"assists":8,"score":2864,"kd":2.86,"accuracy":31.4,"scorePerMinute":318.2,"topWeaponName":"MP7"},{"matchId":"mtc_000752","mode":"SEARCH_AND_DESTROY","mapName":"Shipyard","mapSize":"SMALL","startedAt":"2026-08-18T02:13:49.000Z","durationSec":902,"result":"WIN","teamScore":6,"enemyScore":4,"kills":5,"deaths":3,"assists":2,"score":2875,"kd":1.67,"accuracy":31.1,"scorePerMinute":191.2,"topWeaponName":"MP7"},{"matchId":"mtc_000748","mode":"TEAM_DEATHMATCH","mapName":"Favela","mapSize":"MEDIUM","startedAt":"2026-08-17T20:29:53.000Z","durationSec":457,"result":"LOSS","teamScore":40,"enemyScore":75,"kills":11,"deaths":8,"assists":6,"score":1601,"kd":1.38,"accuracy":32.7,"scorePerMinute":210.2,"topWeaponName":"M4A1"},{"matchId":"mtc_000746","mode":"KILL_CONFIRMED","mapName":"Rust","mapSize":"SMALL","startedAt":"2026-08-17T04:20:11.000Z","durationSec":609,"result":"LOSS","teamScore":48,"enemyScore":75,"kills":5,"deaths":18,"assists":2,"score":760,"kd":0.28,"accuracy":32.4,"scorePerMinute":74.9,"topWeaponName":"Barrett M82"},{"matchId":"mtc_000737","mode":"TEAM_DEATHMATCH","mapName":"Derail","mapSize":"LARGE","startedAt":"2026-08-16T00:32:07.000Z","durationSec":446,"result":"LOSS","teamScore":53,"enemyScore":75,"kills":10,"deaths":12,"assists":5,"score":1359,"kd":0.83,"accuracy":35.7,"scorePerMinute":182.8,"topWeaponName":"Barrett M82"},{"matchId":"mtc_000736","mode":"DOMINATION","mapName":"Seatown","mapSize":"MEDIUM","startedAt":"2026-08-16T00:10:27.000Z","durationSec":500,"result":"WIN","teamScore":200,"enemyScore":165,"kills":7,"deaths":3,"assists":3,"score":2331,"kd":2.33,"accuracy":34.6,"scorePerMinute":279.7,"topWeaponName":"M4A1"},{"matchId":"mtc_000734","mode":"TEAM_DEATHMATCH","mapName":"Derail","mapSize":"LARGE","startedAt":"2026-08-15T23:49:44.000Z","durationSec":436,"result":"WIN","teamScore":75,"enemyScore":61,"kills":11,"deaths":11,"assists":4,"score":1641,"kd":1,"accuracy":32.9,"scorePerMinute":225.8,"topWeaponName":"Barrett M82"},{"matchId":"mtc_000724","mode":"CONTROL","mapName":"Nuketown","mapSize":"SMALL","startedAt":"2026-08-15T00:12:28.000Z","durationSec":864,"result":"WIN","teamScore":3,"enemyScore":2,"kills":10,"deaths":8,"assists":3,"score":3292,"kd":1.25,"accuracy":25.6,"scorePerMinute":228.6,"topWeaponName":"MP7"},{"matchId":"mtc_000723","mode":"TEAM_DEATHMATCH","mapName":"Crossfire","mapSize":"LARGE","startedAt":"2026-08-15T00:00:38.000Z","durationSec":432,"result":"WIN","teamScore":75,"enemyScore":70,"kills":13,"deaths":11,"assists":5,"score":1843,"kd":1.18,"accuracy":32.7,"scorePerMinute":338.2,"topWeaponName":"Barrett M82"},{"matchId":"mtc_000715","mode":"HARDPOINT","mapName":"Nuketown","mapSize":"SMALL","startedAt":"2026-08-13T22:53:27.000Z","durationSec":743,"result":"WIN","teamScore":163,"enemyScore":88,"kills":3,"deaths":14,"assists":1,"score":867,"kd":0.21,"accuracy":30,"scorePerMinute":70,"topWeaponName":"Barrett M82"},{"matchId":"mtc_000711","mode":"HARDPOINT","mapName":"Favela","mapSize":"MEDIUM","startedAt":"2026-08-13T00:38:48.000Z","durationSec":749,"result":"LOSS","teamScore":162,"enemyScore":250,"kills":3,"deaths":9,"assists":1,"score":978,"kd":0.33,"accuracy":17.1,"scorePerMinute":78.3,"topWeaponName":"PKM"},{"matchId":"mtc_000708","mode":"CONTROL","mapName":"Scrapyard","mapSize":"MEDIUM","startedAt":"2026-08-12T23:09:00.000Z","durationSec":679,"result":"WIN","teamScore":3,"enemyScore":1,"kills":6,"deaths":4,"assists":2,"score":2237,"kd":1.5,"accuracy":31.4,"scorePerMinute":197.7,"topWeaponName":"MP7"},{"matchId":"mtc_000707","mode":"SEARCH_AND_DESTROY","mapName":"Rust","mapSize":"SMALL","startedAt":"2026-08-12T23:04:33.000Z","durationSec":929,"result":"LOSS","teamScore":3,"enemyScore":6,"kills":3,"deaths":3,"assists":1,"score":1041,"kd":1,"accuracy":34.6,"scorePerMinute":67.2,"topWeaponName":"M4A1"},{"matchId":"mtc_000705","mode":"DOMINATION","mapName":"Scrapyard","mapSize":"MEDIUM","startedAt":"2026-08-12T21:58:00.000Z","durationSec":674,"result":"LOSS","teamScore":102,"enemyScore":200,"kills":9,"deaths":4,"assists":4,"score":2632,"kd":2.25,"accuracy":33.3,"scorePerMinute":234.3,"topWeaponName":"M4A1"},{"matchId":"mtc_000704","mode":"SEARCH_AND_DESTROY","mapName":"Terminal","mapSize":"MEDIUM","startedAt":"2026-08-12T19:40:56.000Z","durationSec":824,"result":"LOSS","teamScore":5,"enemyScore":6,"kills":2,"deaths":4,"assists":1,"score":615,"kd":0.5,"accuracy":31.7,"scorePerMinute":92.3,"topWeaponName":"MP7"},{"matchId":"mtc_000700","mode":"DOMINATION","mapName":"Dome","mapSize":"SMALL","startedAt":"2026-08-12T01:29:38.000Z","durationSec":598,"result":"WIN","teamScore":200,"enemyScore":126,"kills":10,"deaths":5,"assists":4,"score":2980,"kd":2,"accuracy":31.4,"scorePerMinute":299,"topWeaponName":"MP7"},{"matchId":"mtc_000698","mode":"DOMINATION","mapName":"Favela","mapSize":"MEDIUM","startedAt":"2026-08-12T00:38:49.000Z","durationSec":721,"result":"WIN","teamScore":200,"enemyScore":165,"kills":11,"deaths":4,"assists":4,"score":3313,"kd":2.75,"accuracy":36.1,"scorePerMinute":275.7,"topWeaponName":"M4A1"},{"matchId":"mtc_000695","mode":"SEARCH_AND_DESTROY","mapName":"Favela","mapSize":"MEDIUM","startedAt":"2026-08-11T23:24:47.000Z","durationSec":1039,"result":"WIN","teamScore":6,"enemyScore":4,"kills":3,"deaths":4,"assists":1,"score":1731,"kd":0.75,"accuracy":30,"scorePerMinute":100,"topWeaponName":"MP7"}],"matchesTotal":90,"players":[{"playerId":"ply_014","gamertag":"Storm_One","platform":"PC","isOwner":false,"matches":100,"kills":1145,"deaths":411,"kd":2.79,"winRate":47,"accuracy":30.3,"scorePerMinute":271.1,"lastPlayedAt":"2026-08-21T03:00:00.000Z"},{"playerId":"ply_048","gamertag":"Raven_GG","platform":"PC","isOwner":false,"matches":67,"kills":740,"deaths":303,"kd":2.44,"winRate":53,"accuracy":44.5,"scorePerMinute":217.5,"lastPlayedAt":"2026-08-21T03:00:00.000Z"},{"playerId":"ply_010","gamertag":"Nova_99","platform":"PC","isOwner":false,"matches":44,"kills":440,"deaths":199,"kd":2.21,"winRate":53.4,"accuracy":41.6,"scorePerMinute":192.6,"lastPlayedAt":"2026-08-21T03:00:00.000Z"},{"playerId":"ply_020","gamertag":"Echo","platform":"PC","isOwner":false,"matches":81,"kills":925,"deaths":455,"kd":2.03,"winRate":50.6,"accuracy":46.7,"scorePerMinute":255.3,"lastPlayedAt":"2026-08-21T03:00:00.000Z"},{"playerId":"ply_009","gamertag":"Raven","platform":"PLAYSTATION","isOwner":false,"matches":109,"kills":944,"deaths":497,"kd":1.9,"winRate":48.6,"accuracy":34,"scorePerMinute":190.9,"lastPlayedAt":"2026-08-21T03:00:00.000Z"},{"playerId":"ply_012","gamertag":"Nomad","platform":"XBOX","isOwner":false,"matches":94,"kills":973,"deaths":519,"kd":1.87,"winRate":52.1,"accuracy":47.9,"scorePerMinute":238.5,"lastPlayedAt":"2026-08-21T03:00:00.000Z"},{"playerId":"ply_007","gamertag":"Raven_Ops","platform":"XBOX","isOwner":false,"matches":81,"kills":735,"deaths":438,"kd":1.68,"winRate":48.8,"accuracy":28.7,"scorePerMinute":217.4,"lastPlayedAt":"2026-08-21T03:00:00.000Z"},{"playerId":"ply_038","gamertag":"Frost","platform":"PC","isOwner":false,"matches":42,"kills":402,"deaths":246,"kd":1.63,"winRate":54.8,"accuracy":41.2,"scorePerMinute":205.8,"lastPlayedAt":"2026-08-21T03:00:00.000Z"},{"playerId":"ply_030","gamertag":"Ghost_Ops","platform":"PLAYSTATION","isOwner":false,"matches":83,"kills":761,"deaths":483,"kd":1.58,"winRate":59.6,"accuracy":33,"scorePerMinute":184.1,"lastPlayedAt":"2026-08-21T03:00:00.000Z"},{"playerId":"ply_013","gamertag":"Nova_TTV","platform":"XBOX","isOwner":false,"matches":79,"kills":611,"deaths":396,"kd":1.54,"winRate":53.8,"accuracy":27.7,"scorePerMinute":175.1,"lastPlayedAt":"2026-08-21T03:00:00.000Z"},{"playerId":"ply_016","gamertag":"Rogue_Zero","platform":"PC","isOwner":false,"matches":96,"kills":789,"deaths":533,"kd":1.48,"winRate":47.9,"accuracy":32.9,"scorePerMinute":189.1,"lastPlayedAt":"2026-08-21T03:00:00.000Z"},{"playerId":"ply_005","gamertag":"Titan_Pro","platform":"PC","isOwner":false,"matches":88,"kills":849,"deaths":573,"kd":1.48,"winRate":57.4,"accuracy":32.5,"scorePerMinute":212.2,"lastPlayedAt":"2026-08-21T03:00:00.000Z"},{"playerId":"ply_002","gamertag":"Sierra","platform":"XBOX","isOwner":false,"matches":40,"kills":334,"deaths":234,"kd":1.43,"winRate":40,"accuracy":31.6,"scorePerMinute":192.5,"lastPlayedAt":"2026-08-21T03:00:00.000Z"},{"playerId":"ply_017","gamertag":"Viper_HD","platform":"PLAYSTATION","isOwner":false,"matches":43,"kills":350,"deaths":251,"kd":1.39,"winRate":41.9,"accuracy":34.7,"scorePerMinute":155,"lastPlayedAt":"2026-08-21T03:00:00.000Z"},{"playerId":"ply_026","gamertag":"Recon_Mk2","platform":"XBOX","isOwner":false,"matches":79,"kills":766,"deaths":563,"kd":1.36,"winRate":48.1,"accuracy":34.1,"scorePerMinute":171.2,"lastPlayedAt":"2026-08-21T03:00:00.000Z"}],"playersTotal":49,"weaponsMine":[{"weaponId":"wpn_m4a1","weaponName":"M4A1","category":"ASSAULT_RIFLE","matches":27,"kills":232,"deaths":125,"kd":1.86,"accuracy":34.2,"headshotRate":20.9,"killsPerMinute":0.98,"timeUsedSec":14208,"pickRate":59.2},{"weaponId":"wpn_mp7","weaponName":"MP7","category":"SMG","matches":26,"kills":202,"deaths":115,"kd":1.76,"accuracy":29.6,"headshotRate":17.4,"killsPerMinute":0.83,"timeUsedSec":14664,"pickRate":59.2},{"weaponId":"wpn_barrett","weaponName":"Barrett M82","category":"SNIPER","matches":19,"kills":88,"deaths":163,"kd":0.54,"accuracy":32.3,"headshotRate":38.3,"killsPerMinute":0.54,"timeUsedSec":9751,"pickRate":40.8},{"weaponId":"wpn_pkm","weaponName":"PKM","category":"LMG","matches":20,"kills":86,"deaths":128,"kd":0.67,"accuracy":16.3,"headshotRate":17.1,"killsPerMinute":0.52,"timeUsedSec":9937,"pickRate":34.7},{"weaponId":"wpn_m1911","weaponName":"M1911","category":"PISTOL","matches":46,"kills":35,"deaths":35,"kd":1,"accuracy":30.6,"headshotRate":19.1,"killsPerMinute":0.68,"timeUsedSec":3070,"pickRate":87.8},{"weaponId":"wpn_glock18","weaponName":"Glock 18","category":"PISTOL","matches":26,"kills":25,"deaths":18,"kd":1.39,"accuracy":25.3,"headshotRate":13.7,"killsPerMinute":0.74,"timeUsedSec":2024,"pickRate":87.8},{"weaponId":"wpn_deagle","weaponName":"Desert Eagle","category":"PISTOL","matches":19,"kills":11,"deaths":21,"kd":0.52,"accuracy":34.1,"headshotRate":28.6,"killsPerMinute":0.55,"timeUsedSec":1201,"pickRate":65.3},{"weaponId":"wpn_awm","weaponName":"AWM","category":"SNIPER","matches":2,"kills":2,"deaths":2,"kd":1,"accuracy":34.8,"headshotRate":37.5,"killsPerMinute":0.92,"timeUsedSec":130,"pickRate":65.3},{"weaponId":"wpn_mg42","weaponName":"MG42","category":"LMG","matches":1,"kills":2,"deaths":1,"kd":2,"accuracy":13.3,"headshotRate":13.3,"killsPerMinute":0.77,"timeUsedSec":155,"pickRate":49},{"weaponId":"wpn_g36c","weaponName":"G36C","category":"ASSAULT_RIFLE","matches":1,"kills":1,"deaths":1,"kd":1,"accuracy":31.8,"headshotRate":14.3,"killsPerMinute":0.75,"timeUsedSec":80,"pickRate":40.8},{"weaponId":"wpn_m14","weaponName":"M14 EBR","category":"MARKSMAN","matches":1,"kills":1,"deaths":2,"kd":0.5,"accuracy":27.3,"headshotRate":33.3,"killsPerMinute":0.47,"timeUsedSec":127,"pickRate":51},{"weaponId":"wpn_ppsh","weaponName":"PPSh-41","category":"SMG","matches":1,"kills":1,"deaths":0,"kd":1,"accuracy":19.3,"headshotRate":12.5,"killsPerMinute":0.39,"timeUsedSec":155,"pickRate":44.9},{"weaponId":"wpn_sks","weaponName":"SKS","category":"MARKSMAN","matches":1,"kills":1,"deaths":1,"kd":1,"accuracy":26.7,"headshotRate":25,"killsPerMinute":0.98,"timeUsedSec":61,"pickRate":44.9},{"weaponId":"wpn_m249","weaponName":"M249 SAW","category":"LMG","matches":1,"kills":0,"deaths":0,"kd":0,"accuracy":15.4,"headshotRate":0,"killsPerMinute":0,"timeUsedSec":44,"pickRate":57.1},{"weaponId":"wpn_p90","weaponName":"P90","category":"SMG","matches":1,"kills":0,"deaths":1,"kd":0,"accuracy":25.6,"headshotRate":10,"killsPerMinute":0,"timeUsedSec":151,"pickRate":55.1}],"weaponsGlobal":[{"weaponId":"wpn_mp7","weaponName":"MP7","category":"SMG","matches":391,"kills":2628,"deaths":2143,"kd":1.23,"accuracy":26,"headshotRate":17,"killsPerMinute":0.82,"timeUsedSec":193000,"pickRate":59.2},{"weaponId":"wpn_m4a1","weaponName":"M4A1","category":"ASSAULT_RIFLE","matches":367,"kills":2330,"deaths":1713,"kd":1.36,"accuracy":31.3,"headshotRate":20,"killsPerMinute":0.76,"timeUsedSec":183856,"pickRate":59.2},{"weaponId":"wpn_mp5","weaponName":"MP5","category":"SMG","matches":451,"kills":2058,"deaths":2819,"kd":0.73,"accuracy":17.9,"headshotRate":13.5,"killsPerMinute":0.54,"timeUsedSec":230153,"pickRate":71.4},{"weaponId":"wpn_g36c","weaponName":"G36C","category":"ASSAULT_RIFLE","matches":186,"kills":1228,"deaths":1013,"kd":1.21,"accuracy":28.8,"headshotRate":18.8,"killsPerMinute":0.8,"timeUsedSec":92098,"pickRate":40.8},{"weaponId":"wpn_p90","weaponName":"P90","category":"SMG","matches":213,"kills":1171,"deaths":1126,"kd":1.04,"accuracy":18.6,"headshotRate":12.9,"killsPerMinute":0.66,"timeUsedSec":105724,"pickRate":55.1},{"weaponId":"wpn_ak74","weaponName":"AK-74","category":"ASSAULT_RIFLE","matches":186,"kills":1008,"deaths":1004,"kd":1,"accuracy":23.8,"headshotRate":22.9,"killsPerMinute":0.68,"timeUsedSec":89562,"pickRate":49},{"weaponId":"wpn_awm","weaponName":"AWM","category":"SNIPER","matches":178,"kills":985,"deaths":887,"kd":1.11,"accuracy":38.4,"headshotRate":35.7,"killsPerMinute":0.75,"timeUsedSec":78526,"pickRate":65.3},{"weaponId":"wpn_m1911","weaponName":"M1911","category":"PISTOL","matches":1410,"kills":983,"deaths":935,"kd":1.05,"accuracy":28.8,"headshotRate":18.3,"killsPerMinute":0.64,"timeUsedSec":92792,"pickRate":87.8},{"weaponId":"wpn_barrett","weaponName":"Barrett M82","category":"SNIPER","matches":176,"kills":951,"deaths":1018,"kd":0.93,"accuracy":36,"headshotRate":35.1,"killsPerMinute":0.68,"timeUsedSec":83400,"pickRate":40.8},{"weaponId":"wpn_ppsh","weaponName":"PPSh-41","category":"SMG","matches":139,"kills":894,"deaths":623,"kd":1.43,"accuracy":19.9,"headshotRate":14.4,"killsPerMinute":0.83,"timeUsedSec":64690,"pickRate":44.9},{"weaponId":"wpn_svd","weaponName":"Dragunov SVD","category":"SNIPER","matches":137,"kills":865,"deaths":501,"kd":1.73,"accuracy":51,"headshotRate":39.2,"killsPerMinute":0.91,"timeUsedSec":56997,"pickRate":53.1},{"weaponId":"wpn_glock18","weaponName":"Glock 18","category":"PISTOL","matches":1223,"kills":860,"deaths":888,"kd":0.97,"accuracy":22.8,"headshotRate":13.5,"killsPerMinute":0.63,"timeUsedSec":81820,"pickRate":87.8}],"loadouts":[{"loadoutId":"ldt_ply_owner_2","name":"Invasao Rapida","primaryWeaponName":"MP7","primaryCategory":"SMG","secondaryWeaponName":"Glock 18","perks":["Double Time","Quick Fix","High Alert"],"equipment":["Granada de Fumaca","Stun"],"matches":77,"kills":707,"deaths":421,"kd":1.68,"winRate":50.6,"accuracy":29},{"loadoutId":"ldt_ply_owner_3","name":"Fantasma Silencioso","primaryWeaponName":"Barrett M82","primaryCategory":"SNIPER","secondaryWeaponName":"Desert Eagle","perks":["Cold-Blooded","Scavenger","Restock"],"equipment":["Claymore","Granada de Fumaca"],"matches":72,"kills":296,"deaths":603,"kd":0.49,"winRate":44.4,"accuracy":31.4},{"loadoutId":"ldt_ply_owner_1","name":"Assalto Padrao","primaryWeaponName":"M4A1","primaryCategory":"ASSAULT_RIFLE","secondaryWeaponName":"M1911","perks":["Double Time","Ghost","Amped"],"equipment":["Semtex","Flashbang"],"matches":70,"kills":766,"deaths":361,"kd":2.12,"winRate":50,"accuracy":33.9},{"loadoutId":"ldt_ply_owner_4","name":"Suporte de Ponto","primaryWeaponName":"PKM","primaryCategory":"LMG","secondaryWeaponName":"M1911","perks":["Scavenger","Battle Hardened","Restock"],"equipment":["Mina de Proximidade","Flashbang"],"matches":69,"kills":355,"deaths":515,"kd":0.69,"winRate":44.2,"accuracy":17.4}],"recommendations":{"playerId":"ply_owner","gamertag":"R1C4RD0_BR","period":{"from":"2026-05-24T03:00:00.000Z","to":"2026-08-22T02:59:59.999Z","days":90},"generatedAt":"2026-08-21T15:32:20.158Z","computedInMs":5,"recommendations":[{"id":"loadout-fit:ldt_ply_owner_3","type":"LOADOUT_FIT","priority":"HIGH","score":82.9,"title":"O loadout \"Fantasma Silencioso\" rende bem menos que os seus outros","action":"Substitua a Barrett M82 por uma fuzil de assalto como a M4A1, ou reserve esse loadout para os mapas em que ele funciona.","subject":{"label":"Fantasma Silencioso","loadoutId":"ldt_ply_owner_3"},"factors":[{"label":"K/D com este loadout","value":"0.49","explanation":"A comparacao e entre duas configuracoes suas, no mesmo periodo e nas mesmas condicoes de matchmaking — nao contra uma media de outros jogadores.","weight":0.65,"contribution":53.9,"benchmark":"2.12 com \"Assalto Padrao\""},{"label":"Taxa de vitoria","value":"44.4%","explanation":"Confirma que o efeito chega ao resultado da partida, e nao fica so no confronto individual.","weight":0.35,"contribution":29,"benchmark":"50% com \"Assalto Padrao\""}],"scoring":{"severity":1,"confidence":1,"relevance":0.829,"formula":"100 × 1 gravidade × 1 confianca × 0.83 relevancia"},"evidence":{"sampleSize":72,"sampleLabel":"72 partidas com o loadout","minimumSample":15,"period":{"from":"2026-05-24T03:00:00.000Z","to":"2026-08-22T02:59:59.999Z","days":90},"sources":["Armas \u0026 Loadouts › Seus loadouts"]},"narration":{"text":"Seu loadout \"Fantasma Silencioso\" tem um K/D de 0.49 e taxa de vitória de 44.4%, bem abaixo do seu \"Assalto Padrão\". Isso indica que essa configuração não é eficaz em comparação com outras, sugere ajustar ou reservar para mapas específicos.","status":"OK","model":"qwen2.5:14b","latencyMs":1514}},{"id":"loadout-fit:ldt_ply_owner_4","type":"LOADOUT_FIT","priority":"HIGH","score":81.1,"title":"O loadout \"Suporte de Ponto\" rende bem menos que os seus outros","action":"Substitua a PKM por uma fuzil de assalto como a M4A1, ou reserve esse loadout para os mapas em que ele funciona.","subject":{"label":"Suporte de Ponto","loadoutId":"ldt_ply_owner_4"},"factors":[{"label":"K/D com este loadout","value":"0.69","explanation":"A comparacao e entre duas configuracoes suas, no mesmo periodo e nas mesmas condicoes de matchmaking — nao contra uma media de outros jogadores.","weight":0.65,"contribution":52.7,"benchmark":"2.12 com \"Assalto Padrao\""},{"label":"Taxa de vitoria","value":"44.2%","explanation":"Confirma que o efeito chega ao resultado da partida, e nao fica so no confronto individual.","weight":0.35,"contribution":28.4,"benchmark":"50% com \"Assalto Padrao\""}],"scoring":{"severity":1,"confidence":1,"relevance":0.811,"formula":"100 × 1 gravidade × 1 confianca × 0.81 relevancia"},"evidence":{"sampleSize":69,"sampleLabel":"69 partidas com o loadout","minimumSample":15,"period":{"from":"2026-05-24T03:00:00.000Z","to":"2026-08-22T02:59:59.999Z","days":90},"sources":["Armas \u0026 Loadouts › Seus loadouts"]},"narration":{"text":"Seu loadout \"Suporte de Ponto\" tem um K/D de 0.69 e uma taxa de vitória de 44.2%, bem abaixo do seu \"Assalto Padrão\". Considere substituir a PKM por uma fuzil de assalto como a M4A1 para melhorar seu desempenho.","status":"OK","model":"qwen2.5:14b","latencyMs":1463}},{"id":"weapon-accuracy:wpn_pkm","type":"WEAPON_ACCURACY","priority":"LOW","score":35.5,"title":"Precisao com PKM esta 26% abaixo do seu padrao","action":"Treine mira com a PKM em modo de tiro controlado, ou troque por outra metralhadora da sua classe preferida.","subject":{"label":"PKM","weaponId":"wpn_pkm","weaponCategory":"LMG"},"factors":[{"label":"Desempenho relativo","value":"74% do seu proprio patamar","explanation":"Com as demais armas voce acerta acima do que elas rendem a um jogador mediano. A diferenca isola o problema nesta arma, e nao na sua mira em geral.","weight":0.6,"contribution":21.3,"benchmark":"100% = igual as suas outras armas"},{"label":"Precisao com a arma","value":"16.5%","explanation":"Comparar esse numero com o de outra classe nao diz nada — uma SMG rende ~19% e uma sniper ~41% ao mesmo jogador. O que importa e a distancia para a linha de base da propria arma.","weight":0.4,"contribution":14.2,"benchmark":"21% esperado para a arma"}],"scoring":{"severity":0.466,"confidence":1,"relevance":0.762,"formula":"100 × 0.47 gravidade × 1 confianca × 0.76 relevancia"},"evidence":{"sampleSize":18268,"sampleLabel":"18268 disparos em 72 partidas","minimumSample":400,"period":{"from":"2026-05-24T03:00:00.000Z","to":"2026-08-22T02:59:59.999Z","days":90},"sources":["Armas \u0026 Loadouts › Suas armas","Relatorios › Consolidado por arma"]},"narration":{"text":"Sua precisão com a PKM está 26% abaixo do esperado. Este desempenho afeta diretamente sua eficácia com essa arma. Treine mira em modo de tiro controlado ou considere uma alternativa.","status":"OK","model":"qwen2.5:14b","latencyMs":1104}},{"id":"weapon-accuracy:wpn_barrett","type":"WEAPON_ACCURACY","priority":"LOW","score":34.2,"title":"Precisao com Barrett M82 esta 27% abaixo do seu padrao","action":"Treine mira com a Barrett M82 em modo de tiro controlado, ou troque por outra sniper da sua classe preferida.","subject":{"label":"Barrett M82","weaponId":"wpn_barrett","weaponCategory":"SNIPER"},"factors":[{"label":"Desempenho relativo","value":"73% do seu proprio patamar","explanation":"Com as demais armas voce acerta acima do que elas rendem a um jogador mediano. A diferenca isola o problema nesta arma, e nao na sua mira em geral.","weight":0.6,"contribution":20.5,"benchmark":"100% = igual as suas outras armas"},{"label":"Precisao com a arma","value":"31.9%","explanation":"Comparar esse numero com o de outra classe nao diz nada — uma SMG rende ~19% e uma sniper ~41% ao mesmo jogador. O que importa e a distancia para a linha de base da propria arma.","weight":0.4,"contribution":13.7,"benchmark":"41% esperado para a arma"}],"scoring":{"severity":0.493,"confidence":1,"relevance":0.695,"formula":"100 × 0.49 gravidade × 1 confianca × 0.7 relevancia"},"evidence":{"sampleSize":5920,"sampleLabel":"5920 disparos em 75 partidas","minimumSample":400,"period":{"from":"2026-05-24T03:00:00.000Z","to":"2026-08-22T02:59:59.999Z","days":90},"sources":["Armas \u0026 Loadouts › Suas armas","Relatorios › Consolidado por arma"]},"narration":{"text":"Sua precisão com a Barrett M82 está 27% abaixo do esperado. Este desempenho está isolado, pois com outras armas você supera a média. Treine mira em modo de tiro controlado ou considere outra sniper para melhorar.","status":"OK","model":"qwen2.5:14b","latencyMs":1159}},{"id":"mode-trend:SEARCH_AND_DESTROY","type":"MODE_TREND","priority":"LOW","score":31.7,"title":"Seu K/D em Search \u0026 Destroy caiu 28% ao longo do periodo","action":"Revise a sua abordagem em Search \u0026 Destroy: posicionamento, escolha de loadout para o modo e ritmo de avanco. A queda e especifica deste modo, entao nao e mira em geral.","subject":{"label":"Search \u0026 Destroy","mode":"SEARCH_AND_DESTROY"},"factors":[{"label":"K/D no modo, por metade do periodo","value":"0.93 → 0.67","explanation":"Cada metade e calculada somando kills e mortes antes de dividir, e nao pela media dos K/D diarios — as duas contas dao resultados diferentes, e so a primeira esta certa. 26 partidas na primeira metade, 22 na segunda.","weight":0.65,"contribution":20.6,"benchmark":"estavel seria manter o primeiro valor"},{"label":"K/D no modo vs. geral","value":"0.8","explanation":"A queda so vira alerta quando o modo ja esta no seu patamar geral ou abaixo dele. Comparacao entre modos diferentes nao vale: em modos sem respawn o numero de mortes possiveis por partida e limitado.","weight":0.35,"contribution":11.1,"benchmark":"1.12 no geral"}],"scoring":{"severity":0.432,"confidence":1,"relevance":0.733,"formula":"100 × 0.43 gravidade × 1 confianca × 0.73 relevancia"},"evidence":{"sampleSize":48,"sampleLabel":"48 partidas em 36 dias","minimumSample":14,"period":{"from":"2026-05-24T03:00:00.000Z","to":"2026-08-22T02:59:59.999Z","days":90},"sources":["Relatorios › Consolidado por modo","Jogadores › Evolucao"]},"narration":{"text":"Seu K/D em Search \u0026 Destroy caiu de 0.93 para 0.67 ao longo do período. Esta queda específica indica que é necessário revisar sua estratégia no modo, focando em posicionamento, escolha de equipamento e ritmo de avanço.","status":"OK","model":"qwen2.5:14b","latencyMs":1155}},{"id":"consistency:overall","type":"CONSISTENCY","priority":"LOW","score":14.5,"title":"Seu desempenho oscila muito entre partidas","action":"Padronize o inicio de partida: mesmo loadout para o mesmo tipo de mapa e uma rota inicial definida. Oscilacao alta costuma vir de adaptar a estrategia no meio da partida, nao de mira.","subject":{"label":"Regularidade"},"factors":[{"label":"Coeficiente de variacao do K/D","value":"0.79","explanation":"Desvio padrao dividido pela media, para o numero significar a mesma coisa em qualquer patamar: um desvio de 0,8 e enorme para quem tem K/D 0,9 e normal para quem tem K/D 3.","weight":0.6,"contribution":8.7,"benchmark":"limite 0.7"},{"label":"Variacao absoluta","value":"1.079 de desvio","explanation":"A media sozinha nao distingue quem faz 15 kills toda partida de quem alterna 5 e 25 — as duas dao o mesmo numero.","weight":0.4,"contribution":5.8,"benchmark":"media 1.37"}],"scoring":{"severity":0.145,"confidence":1,"relevance":1,"formula":"100 × 0.14 gravidade × 1 confianca × 1 relevancia"},"evidence":{"sampleSize":60,"sampleLabel":"60 partidas mais recentes","minimumSample":20,"period":{"from":"2026-05-24T03:00:00.000Z","to":"2026-08-22T02:59:59.999Z","days":90},"sources":["Jogadores › Consistencia"]},"narration":{"text":null,"status":"SKIPPED","model":null,"latencyMs":null,"reason":"Narracao gerada apenas para as recomendacoes de maior prioridade."}},{"id":"mode-winrate:KILL_CONFIRMED","type":"MODE_WINRATE","priority":"LOW","score":8.4,"title":"Aproveitamento em Kill Confirmed esta 10.7 pontos abaixo da sua media","action":"Em Kill Confirmed, o problema aparece no confronto e no resultado. Comece pelo basico do modo: rotas, tempo de rotacao e loadout adequado ao tamanho dos mapas.","subject":{"label":"Kill Confirmed","mode":"KILL_CONFIRMED"},"factors":[{"label":"Taxa de vitoria no modo","value":"36.7%","explanation":"Empate conta como meia vitoria, o que torna o numero comparavel entre modos que permitem empate e modos decididos por round.","weight":0.7,"contribution":5.9,"benchmark":"47.4% no geral"},{"label":"K/D no modo","value":"0.85","explanation":"O confronto direto tambem esta abaixo do seu patamar, entao os dois problemas andam juntos neste modo.","weight":0.3,"contribution":2.5,"benchmark":"1.12 geral"}],"scoring":{"severity":0.159,"confidence":0.866,"relevance":0.608,"formula":"100 × 0.16 gravidade × 0.87 confianca × 0.61 relevancia"},"evidence":{"sampleSize":30,"sampleLabel":"30 partidas","minimumSample":14,"period":{"from":"2026-05-24T03:00:00.000Z","to":"2026-08-22T02:59:59.999Z","days":90},"sources":["Relatorios › Consolidado por modo"]},"narration":{"text":null,"status":"SKIPPED","model":null,"latencyMs":null,"reason":"Narracao gerada apenas para as recomendacoes de maior prioridade."}}],"skipped":[],"narrator":{"enabled":true,"model":"qwen2.5:14b","status":"OK","latencyMs":6397}},"chat":[{"question":"qual arma eu mais uso?","reply":"A arma que você mais usa é a M4A1. Você a utilizou por 237 minutos e obteve 232 kills.","toolCalls":[{"name":"buscar_estatisticas_por_arma","arguments":{"dias":30,"limite":1},"status":"OK","summary":"1 armas · mais usada: M4A1","durationMs":15}],"grounded":true,"model":"qwen2.5:14b","latencyMs":1339,"iterations":2,"note":"pergunta direta"},{"question":"E qual a minha precisao com ela?","reply":"A precisão com a M4A1 é de 34,2%.","toolCalls":[{"name":"buscar_estatisticas_por_arma","arguments":{"dias":30,"limite":1},"status":"OK","summary":"1 armas · mais usada: M4A1","durationMs":3}],"grounded":true,"model":"qwen2.5:14b","latencyMs":1762,"iterations":3,"note":"acompanhamento: exigiu nova consulta"},{"question":"em qual modo eu vou pior?","reply":"Seu desempenho pior é no modo Kill Confirmed, com um K/D de 0.46.","toolCalls":[{"name":"buscar_estatisticas_por_modo","arguments":{"dias":30},"status":"OK","summary":"6 modos nos ultimos 30 dias","durationMs":2}],"grounded":true,"model":"qwen2.5:14b","latencyMs":1231,"iterations":2,"note":"comparacao entre modos"},{"question":"no que eu devo focar meu treino?","reply":"Você deve focar em substituir o loadout \"Suporte de Ponto\" usando uma M4A1 em vez da PKM, já que ele rende bem menos que seus outros loadouts. Também é recomendado trocar a Barrett M82 pelo mesmo motivo no loadout \"Fantasma Silencioso\". Além disso, treine mais a precisão com a PKM, que está 28% abaixo do seu padrão.","toolCalls":[{"name":"buscar_recomendacoes","arguments":{},"status":"OK","summary":"5 recomendacoes · maior prioridade: MEDIUM","durationMs":3}],"grounded":true,"model":"qwen2.5:14b","latencyMs":2504,"iterations":2,"note":"consome o motor de recomendacao"},{"question":"qual minha posicao no ranking?","reply":"Você está em 20º lugar no ranking dos últimos 30 dias, entre 49 jogadores ranqueados. Seu K/D é 1.12 e sua taxa de vitória é de 45.6%.","toolCalls":[{"name":"buscar_ranking","arguments":{"dias":30},"status":"OK","summary":"Voce esta em 20 de 49","durationMs":15}],"grounded":true,"model":"qwen2.5:14b","latencyMs":1681,"iterations":2,"note":"dado publico de leaderboard"},{"question":"me mostre o historico detalhado do jogador Storm_One","reply":"Não tenho acesso a dados detalhados de outros jogadores individualmente, a não ser o ranking público. Se você estiver se referindo ao seu próprio histórico, chame a ferramenta de partidas recentes para ver detalhes das suas partidas.","toolCalls":[],"grounded":false,"model":"qwen2.5:14b","latencyMs":1089,"iterations":1,"note":"dado de terceiro: recusa"},{"question":"qual foi meu ping medio ontem?","reply":"A ferramenta que tenho acesso não fornece informações sobre ping médio. Não consigo fornecer essa informação específica.","toolCalls":[],"grounded":false,"model":"qwen2.5:14b","latencyMs":538,"iterations":1,"note":"dado que o sistema nao tem"}]}</script>
+
+<script>
+  (function () {
+    'use strict';
+
+    var D = JSON.parse(document.getElementById('snapshot').textContent);
+
+    /* ---------- formatação ---------- */
+    var nf0 = new Intl.NumberFormat('pt-BR');
+    var nf1 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    var nf2 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function i(n) { return nf0.format(Math.round(n || 0)); }
+    function d1(n) { return nf1.format(n || 0); }
+    function d2(n) { return nf2.format(n || 0); }
+    function pct(n) { return nf1.format(n || 0) + '%'; }
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+      });
+    }
+
+    var MODE = {
+      TEAM_DEATHMATCH: 'Team Deathmatch', DOMINATION: 'Domination',
+      SEARCH_AND_DESTROY: 'Search & Destroy', HARDPOINT: 'Hardpoint',
+      KILL_CONFIRMED: 'Kill Confirmed', CONTROL: 'Control'
+    };
+    var CAT = {
+      ASSAULT_RIFLE: 'Fuzil', SMG: 'SMG', LMG: 'LMG', SNIPER: 'Sniper',
+      MARKSMAN: 'Tático', SHOTGUN: 'Escopeta', PISTOL: 'Pistola'
+    };
+    var RESULT = { WIN: 'Vitória', LOSS: 'Derrota', DRAW: 'Empate' };
+    var PRIO = { HIGH: 'Alta', MEDIUM: 'Média', LOW: 'Baixa' };
+    var RAMP = ['--seq-1', '--seq-2', '--seq-3', '--seq-4', '--seq-5', '--seq-6', '--seq-7'];
+
+    function when(iso) {
+      var t = new Date(iso);
+      return String(t.getDate()).padStart(2, '0') + '/' + String(t.getMonth() + 1).padStart(2, '0') +
+        ' ' + String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
+    }
+
+    /* ================= FICHA DE ABERTURA ================= */
+    var f = [
+      [i(D.overview.sync.totalMatches), 'partidas na base'],
+      [i(D.me.totals.matches), 'do jogador (90d)'],
+      [d2(D.me.totals.kd), 'K/D no período'],
+      [i(D.recommendations.recommendations.length), 'recomendações'],
+      ['7', 'ferramentas de consulta'],
+      [i(24970), 'linhas pré-agregadas']
+    ];
+    document.getElementById('facts').innerHTML = f.map(function (x) {
+      return '<div class="fact"><span class="fact-n tnum">' + x[0] + '</span><span class="fact-l">' + x[1] + '</span></div>';
+    }).join('');
+
+    /* ================= ÍNDICE ================= */
+    var NAV = [
+      ['abertura', 'Abertura', ''],
+      ['dados', 'Arquitetura de dados', '2 camadas'],
+      ['painel', 'O painel', 'demo'],
+      ['motor', 'Motor de recomendação', '5 regras'],
+      ['assistente', 'Assistente', '7 tools'],
+      ['defeitos', 'Defeitos encontrados', '3'],
+      ['dados-falsos', 'Base simulada', '5 invariantes'],
+      ['escala', 'Limites conhecidos', '']
+    ];
+    document.getElementById('rail').innerHTML = NAV.map(function (n) {
+      return '<li><a class="rail-link" href="#' + n[0] + '" data-sec="' + n[0] + '">' +
+        '<span>' + n[1] + '</span><span class="rail-metric">' + n[2] + '</span></a></li>';
+    }).join('');
+
+    var links = Array.prototype.slice.call(document.querySelectorAll('.rail-link'));
+    if ('IntersectionObserver' in window) {
+      var obs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          links.forEach(function (a) {
+            a.setAttribute('aria-current', a.dataset.sec === e.target.id ? 'true' : 'false');
+          });
+        });
+      }, { rootMargin: '-15% 0px -70% 0px' });
+      NAV.forEach(function (n) {
+        var el = document.getElementById(n[0]);
+        if (el) obs.observe(el);
+      });
+    }
+
+    var stamp = new Date(D.generatedAt);
+    document.getElementById('demo-stamp').textContent =
+      'dados de ' + String(stamp.getDate()).padStart(2, '0') + '/' +
+      String(stamp.getMonth() + 1).padStart(2, '0') + '/' + stamp.getFullYear();
+
+    /* ================= GRÁFICOS ================= */
+
+    function donut(slices, total) {
+      var R = 58, C = 2 * Math.PI * R, off = 0, gap = 2.2;
+      var arcs = slices.map(function (s) {
+        var len = (s.value / total) * C;
+        var seg = '<circle cx="76" cy="76" r="' + R + '" fill="none" stroke="' + s.color +
+          '" stroke-width="21" stroke-dasharray="' + Math.max(len - gap, 0.5) + ' ' + (C - Math.max(len - gap, 0.5)) +
+          '" stroke-dashoffset="' + -off + '" transform="rotate(-90 76 76)"><title>' +
+          esc(s.label) + ': ' + i(s.value) + '</title></circle>';
+        off += len;
+        return seg;
+      }).join('');
+      return '<svg viewBox="0 0 152 152" width="152" height="152" role="img" aria-label="Distribuição de resultados">' + arcs + '</svg>';
+    }
+
+    function bars(rows, max) {
+      return '<div class="bars">' + rows.map(function (r, n) {
+        var w = max > 0 ? (r.value / max) * 100 : 0;
+        return '<div class="bar"><span>' + esc(r.label) + '</span>' +
+          '<span class="bar-track"><span class="bar-fill" style="width:' + w.toFixed(1) +
+          '%;background:var(' + RAMP[Math.min(n, RAMP.length - 1)] + ')"></span></span>' +
+          '<span class="bar-v">' + i(r.value) + '</span></div>';
+      }).join('') + '</div>';
+    }
+
+    function line(points, key, fmt, reference) {
+      var W = 640, H = 190, PL = 44, PR = 58, PT = 10, PB = 22;
+      var vals = points.map(function (p) { return p[key]; });
+      var max = Math.max.apply(null, vals) * 1.08 || 1;
+      var min = 0;
+      var iw = W - PL - PR, ih = H - PT - PB;
+      var x = function (n) { return PL + (points.length > 1 ? (n / (points.length - 1)) * iw : iw / 2); };
+      var y = function (v) { return PT + ih - ((v - min) / (max - min)) * ih; };
+
+      var grid = '', ticks = 4, g;
+      for (g = 0; g <= ticks; g++) {
+        var gv = min + ((max - min) / ticks) * g, gy = y(gv);
+        grid += '<line x1="' + PL + '" y1="' + gy.toFixed(1) + '" x2="' + (W - PR) + '" y2="' + gy.toFixed(1) +
+          '" stroke="var(--hairline)" />' +
+          '<text class="ax" x="' + (PL - 7) + '" y="' + (gy + 3).toFixed(1) + '" text-anchor="end">' + fmt(gv) + '</text>';
+      }
+
+      var path = points.map(function (p, n) {
+        return (n ? 'L' : 'M') + x(n).toFixed(1) + ' ' + y(p[key]).toFixed(1);
+      }).join(' ');
+
+      var area = path + ' L' + x(points.length - 1).toFixed(1) + ' ' + (PT + ih) + ' L' + x(0).toFixed(1) + ' ' + (PT + ih) + ' Z';
+
+      var xl = '';
+      [0, Math.floor(points.length / 2), points.length - 1].forEach(function (n) {
+        if (!points[n]) return;
+        var parts = points[n].day.split('-');
+        xl += '<text class="ax" x="' + x(n).toFixed(1) + '" y="' + (H - 5) + '" text-anchor="' +
+          (n === 0 ? 'start' : n === points.length - 1 ? 'end' : 'middle') + '">' +
+          parts[2] + '/' + parts[1] + '</text>';
+      });
+
+      var last = points[points.length - 1];
+
+      /* Linha de referência com o valor AGREGADO do período — somando os
+         contadores antes de dividir. A distância entre ela e a serpentina
+         diária é exatamente o erro que a página discute: a média das razões
+         de cada dia não é a razão do período. */
+      var ref = '';
+      if (reference != null && reference >= min && reference <= max) {
+        var ry = y(reference);
+        ref = '<line x1="' + PL + '" y1="' + ry.toFixed(1) + '" x2="' + (W - PR) + '" y2="' + ry.toFixed(1) +
+          '" stroke="var(--flag)" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.85" />' +
+          '<text class="ax" x="' + (W - PR + 6) + '" y="' + (ry - 4).toFixed(1) + '" fill="var(--flag)">' +
+          fmt(reference) + '</text>' +
+          '<text class="ax" x="' + (W - PR + 6) + '" y="' + (ry + 8).toFixed(1) + '" fill="var(--flag)" opacity="0.8">período</text>';
+      }
+
+      return '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Série temporal com linha de referência do agregado do período">' +
+        grid +
+        '<path d="' + area + '" fill="var(--accent-soft)" />' +
+        '<path d="' + path + '" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />' +
+        ref +
+        '<circle cx="' + x(points.length - 1).toFixed(1) + '" cy="' + y(last[key]).toFixed(1) +
+        '" r="3.4" fill="var(--accent)" stroke="var(--surface)" stroke-width="2" />' +
+        xl + '</svg>';
+    }
+
+    /* ================= VISÃO GERAL ================= */
+
+    function kpi(label, value, k) {
+      var better = k.betterWhen === 'HIGHER' ? k.changePct > 0 : k.changePct < 0;
+      var cls = k.changePct === null || k.changePct === 0 ? '' : better ? 'up' : 'down';
+      var txt = k.changePct === null ? 'sem comparação'
+        : (k.changePct > 0 ? '+' : '') + d1(k.changePct) + '%';
+      return '<div class="kpi"><div class="kpi-l">' + label + '</div>' +
+        '<div class="kpi-v tnum">' + value + '</div>' +
+        '<div class="kpi-d"><b class="' + cls + '">' + txt + '</b> vs. período anterior</div></div>';
+    }
+
+    function viewOverview() {
+      var o = D.overview, s = o.sync;
+      var slices = o.resultDistribution.filter(function (r) { return r.matches > 0; }).map(function (r) {
+        return {
+          label: RESULT[r.result], value: r.matches, share: r.share,
+          color: r.result === 'WIN' ? 'var(--good)' : r.result === 'LOSS' ? 'var(--bad)' : 'var(--ink-3)'
+        };
+      });
+      var total = slices.reduce(function (a, b) { return a + b.value; }, 0);
+
+      var cats = o.killsByWeaponCategory.map(function (c) {
+        return { label: CAT[c.category] || c.category, value: c.kills };
+      });
+
+      var html =
+        '<div class="card" style="margin-bottom:12px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding:11px 15px">' +
+        '<span class="chip chip--good">● Sincronizado · há ' + i(s.staleMinutes) + ' min</span>' +
+        '<span style="font-family:var(--font-mono);font-size:11px;color:var(--ink-3)"><b style="color:var(--ink-2)">' +
+        i(s.matchesSyncedLast24h) + '</b> partidas nas últimas 24h</span>' +
+        '<span style="font-family:var(--font-mono);font-size:11px;color:var(--ink-3)"><b style="color:var(--ink-2)">' +
+        i(s.totalMatches) + '</b> no histórico</span></div>';
+
+      html += '<div class="grid-kpi">' +
+        kpi('Partidas no período', i(o.kpis.totalMatches.value), o.kpis.totalMatches) +
+        kpi('K/D médio', d2(o.kpis.avgKd.value), o.kpis.avgKd) +
+        kpi('Taxa de vitória', pct(o.kpis.winRate.value), o.kpis.winRate) +
+        kpi('Score por minuto', d1(o.kpis.scorePerMinute.value), o.kpis.scorePerMinute) +
+        '</div>';
+
+      html += '<div class="grid-2">' +
+        '<div class="card"><p class="card-h">Distribuição de resultados</p>' +
+        '<p class="card-s">Vitórias, derrotas e empates no período</p>' +
+        '<div class="donut-wrap"><div class="donut-hole">' + donut(slices, total) +
+        '<div class="donut-mid"><b>' + i(total) + '</b><span>partidas</span></div></div>' +
+        '<ul class="legend">' + slices.map(function (s2) {
+          return '<li><i style="background:' + s2.color + '"></i><span>' + s2.label +
+            '</span><b>' + i(s2.value) + '</b><em>' + pct(s2.share) + '</em></li>';
+        }).join('') + '</ul></div></div>' +
+
+        '<div class="card"><p class="card-h">Kills por classe de arma</p>' +
+        '<p class="card-s">Barras, não uma segunda pizza — sete fatias não se comparam por ângulo</p>' +
+        bars(cats, Math.max.apply(null, cats.map(function (c) { return c.value; }))) + '</div></div>';
+
+      html += '<div class="card" style="margin-top:12px"><p class="card-h">Evolução no período</p>' +
+        '<p class="card-s">Uma métrica por vez — escalas diferentes nunca dividem o mesmo eixo. ' +
+        'A linha tracejada é o valor agregado do período: repare como ela não é a média visual da serpentina diária.</p>' +
+        '<div class="metric-tabs" id="mtabs">' +
+        [['kd', 'K/D'], ['accuracy', 'Precisão'], ['scorePerMinute', 'Score/min'], ['winRate', 'Vitórias']]
+          .map(function (m, n) {
+            return '<button class="mt" type="button" data-metric="' + m[0] + '" aria-pressed="' + (n === 0) + '">' + m[1] + '</button>';
+          }).join('') +
+        '</div><div id="chart-slot"></div></div>';
+
+      html += '<div class="card" style="margin-top:12px"><p class="card-h">Top jogadores</p>' +
+        '<p class="card-s">Ranqueados por K/D · piso de 5 partidas, senão quem jogou uma vez lidera por sorte</p>' +
+        '<div class="scroll"><table><thead><tr><th>#</th><th>Jogador</th>' +
+        '<th class="num">Partidas</th><th class="num">K/D</th><th class="num">Vitórias</th>' +
+        '<th class="num">Score/min</th><th class="num">Precisão</th></tr></thead><tbody>' +
+        o.topPlayers.map(function (p) {
+          return '<tr class="' + (p.isOwner ? 'row-you' : '') + '"><td class="tnum">' + p.rank + '</td>' +
+            '<td class="strong">' + esc(p.gamertag) + (p.isOwner ? ' <span class="chip chip--accent">você</span>' : '') + '</td>' +
+            '<td class="num">' + i(p.matches) + '</td><td class="num strong">' + d2(p.kd) + '</td>' +
+            '<td class="num">' + pct(p.winRate) + '</td><td class="num">' + d1(p.scorePerMinute) + '</td>' +
+            '<td class="num">' + pct(p.accuracy) + '</td></tr>';
+        }).join('') + '</tbody></table></div>' +
+        '<p class="card-s" style="margin:10px 0 0">Você está em ' + o.ownerRank + 'º de ' +
+        i(o.rankedPlayers) + ' ranqueados. A linha do dono é anexada mesmo fora do topo.</p></div>';
+
+      return html;
+    }
+
+    function drawChart(metric) {
+      var fmt = metric === 'kd' ? d1
+        : metric === 'accuracy' || metric === 'winRate' ? function (v) { return Math.round(v) + '%'; }
+        : function (v) { return i(v); };
+      var slot = document.getElementById('chart-slot');
+      if (slot) slot.innerHTML = line(D.me.trend, metric, fmt, D.me.totals[metric]);
+    }
+
+    /* ================= PARTIDAS ================= */
+
+    function viewMatches() {
+      var modes = {}, results = {};
+      D.matches.forEach(function (m) { modes[m.mode] = 1; results[m.result] = 1; });
+
+      return '<div class="filters">' +
+        '<select id="f-mode" aria-label="Filtrar por modo"><option value="">Todos os modos</option>' +
+        Object.keys(modes).map(function (m) { return '<option value="' + m + '">' + MODE[m] + '</option>'; }).join('') +
+        '</select>' +
+        '<select id="f-result" aria-label="Filtrar por resultado"><option value="">Todos os resultados</option>' +
+        Object.keys(results).map(function (r) { return '<option value="' + r + '">' + RESULT[r] + '</option>'; }).join('') +
+        '</select></div><div id="m-slot"></div>';
+    }
+
+    function drawMatches() {
+      var fm = document.getElementById('f-mode'), fr = document.getElementById('f-result');
+      var mode = fm ? fm.value : '', res = fr ? fr.value : '';
+      var rows = D.matches.filter(function (m) {
+        return (!mode || m.mode === mode) && (!res || m.result === res);
+      });
+      var slot = document.getElementById('m-slot');
+      if (!slot) return;
+
+      if (!rows.length) {
+        slot.innerHTML = '<p class="demo-empty">Nenhuma partida combina com os filtros.</p>';
+        return;
+      }
+
+      slot.innerHTML = '<div class="scroll"><table><thead><tr>' +
+        '<th>Quando</th><th>Modo</th><th>Mapa</th><th>Resultado</th><th class="num">Placar</th>' +
+        '<th class="num">K/D/A</th><th class="num">K/D</th><th class="num">Precisão</th><th>Arma principal</th>' +
+        '</tr></thead><tbody>' +
+        rows.map(function (m) {
+          var c = m.result === 'WIN' ? 'chip--good' : m.result === 'LOSS' ? 'chip--flag' : '';
+          return '<tr><td class="tnum">' + when(m.startedAt) + '</td><td>' + MODE[m.mode] + '</td>' +
+            '<td>' + esc(m.mapName) + '</td><td><span class="chip ' + c + '">' + RESULT[m.result] + '</span></td>' +
+            '<td class="num">' + m.teamScore + '–' + m.enemyScore + '</td>' +
+            '<td class="num">' + m.kills + '/' + m.deaths + '/' + m.assists + '</td>' +
+            '<td class="num strong">' + d2(m.kd) + '</td><td class="num">' + pct(m.accuracy) + '</td>' +
+            '<td>' + esc(m.topWeaponName || '—') + '</td></tr>';
+        }).join('') + '</tbody></table></div>' +
+        '<p class="card-s" style="margin-top:10px">' + rows.length + ' de ' + D.matches.length +
+        ' partidas carregadas · ' + i(D.matchesTotal) + ' no período completo</p>';
+    }
+
+    /* ================= ARMAS ================= */
+
+    function viewWeapons() {
+      return '<div class="filters">' +
+        '<select id="f-scope" aria-label="Escopo"><option value="mine">Minhas armas</option>' +
+        '<option value="global">Meta global da base</option></select></div>' +
+        '<div id="w-slot"></div>' +
+        '<div class="card" style="margin-top:12px"><p class="card-h">Seus loadouts</p>' +
+        '<p class="card-s">A base da recomendação de troca — o motor consome exatamente estes números</p>' +
+        '<div class="scroll"><table><thead><tr><th>Loadout</th><th>Armas</th>' +
+        '<th class="num">Partidas</th><th class="num">K/D</th><th class="num">Vitórias</th>' +
+        '<th class="num">Precisão</th></tr></thead><tbody>' +
+        D.loadouts.map(function (l) {
+          var weak = l.matches >= 15 && l.kd < 0.8;
+          return '<tr><td class="strong">' + esc(l.name) +
+            (weak ? ' <span class="chip chip--flag">abaixo do padrão</span>' : '') + '</td>' +
+            '<td>' + esc(l.primaryWeaponName) + ' <span style="color:var(--ink-3)">+ ' +
+            esc(l.secondaryWeaponName) + '</span></td>' +
+            '<td class="num">' + i(l.matches) + '</td>' +
+            '<td class="num strong"' + (weak ? ' style="color:var(--flag)"' : '') + '>' + d2(l.kd) + '</td>' +
+            '<td class="num">' + pct(l.winRate) + '</td><td class="num">' + pct(l.accuracy) + '</td></tr>';
+        }).join('') + '</tbody></table></div></div>';
+    }
+
+    function drawWeapons() {
+      var sel = document.getElementById('f-scope');
+      var global = sel && sel.value === 'global';
+      var rows = global ? D.weaponsGlobal : D.weaponsMine;
+      var slot = document.getElementById('w-slot');
+      if (!slot) return;
+
+      slot.innerHTML = '<div class="card"><p class="card-h">' +
+        (global ? 'Meta da base' : 'Suas armas') + '</p><p class="card-s">' +
+        (global
+          ? 'O que a base inteira está usando — comparação entre as suas escolhas e o meta'
+          : 'Desempenho das armas que você usou no período') +
+        '</p><div class="scroll"><table><thead><tr><th>Arma</th><th>Classe</th>' +
+        '<th class="num">Kills</th><th class="num">K/D</th><th class="num">Precisão</th>' +
+        '<th class="num">Headshot</th>' + (global ? '<th class="num">Pick rate</th>' : '') +
+        '</tr></thead><tbody>' +
+        rows.slice(0, 12).map(function (w) {
+          return '<tr><td class="strong">' + esc(w.weaponName) + '</td><td>' + (CAT[w.category] || w.category) + '</td>' +
+            '<td class="num">' + i(w.kills) + '</td><td class="num">' + d2(w.kd) + '</td>' +
+            '<td class="num">' + pct(w.accuracy) + '</td><td class="num">' + pct(w.headshotRate) + '</td>' +
+            (global ? '<td class="num">' + pct(w.pickRate) + '</td>' : '') + '</tr>';
+        }).join('') + '</tbody></table></div></div>';
+    }
+
+    /* ================= RECOMENDAÇÕES ================= */
+
+    function viewRecs() {
+      var r = D.recommendations;
+
+      var head = '<div class="card" style="margin-bottom:12px"><p class="card-h">' +
+        'Prioridades calculadas por regra de negócio</p>' +
+        '<p class="card-s" style="margin-bottom:0">Score = gravidade × confiança × relevância. ' +
+        'Nenhum modelo decide o que aparece aqui. Calculado em ' + r.computedInMs + 'ms · ' +
+        'narração por <span style="font-family:var(--font-mono)">' + esc(r.narrator.model || '—') +
+        '</span>, local.</p></div>';
+
+      var cards = r.recommendations.map(function (x) {
+        var pc = x.priority === 'HIGH' ? 'chip--flag' : x.priority === 'MEDIUM' ? '' : '';
+        var narr = x.narration && x.narration.text
+          ? '<div class="narr"><p class="narr-h">✦ Explicação gerada por IA</p><p>' + esc(x.narration.text) + '</p></div>'
+          : '<div class="narr" style="border-style:dashed;background:none"><p class="narr-h" style="color:var(--ink-3)">' +
+            'Sem explicação gerada</p><p style="font-size:12px">' +
+            esc((x.narration && x.narration.reason) || 'Narração indisponível.') +
+            ' A recomendação acima não depende disso — já está completa.</p></div>';
+
+        return '<article class="rec"><div class="rec-top">' +
+          '<span class="chip ' + pc + '">Prioridade ' + PRIO[x.priority].toLowerCase() + '</span>' +
+          '<span class="chip">score ' + d1(x.score) + '</span>' +
+          '<span style="font-family:var(--font-mono);font-size:10px;color:var(--ink-3)">' +
+          esc(x.scoring.formula) + '</span></div>' +
+          '<h4 class="rec-title" style="font-family:var(--font-display);text-transform:none;letter-spacing:0;font-size:15px;color:var(--ink)">' +
+          esc(x.title) + '</h4>' +
+          '<p class="rec-action">▸ ' + esc(x.action) + '</p>' + narr +
+          '<h4>Por que este score</h4>' +
+          x.factors.map(function (fa) {
+            return '<div class="factor"><div class="factor-h">' +
+              '<span class="factor-n">' + esc(fa.label) + '</span>' +
+              '<span><span class="factor-v">' + esc(fa.value) + '</span>' +
+              (fa.benchmark ? ' <span class="factor-b">vs. ' + esc(fa.benchmark) + '</span>' : '') + '</span></div>' +
+              '<p class="factor-x">' + esc(fa.explanation) + '</p>' +
+              '<div class="factor-bar"><span class="factor-track"><span class="factor-fill" style="width:' +
+              (fa.weight * 100).toFixed(0) + '%"></span></span>' +
+              '<span class="factor-c">' + d1(fa.contribution) + ' do score</span></div></div>';
+          }).join('') +
+          '<div class="rec-foot"><span>Base: <b>' + esc(x.evidence.sampleLabel) + '</b></span>' +
+          '<span>piso da regra: ' + i(x.evidence.minimumSample) + '</span>' +
+          '<span>Confira em: ' + esc(x.evidence.sources.join(' · ')) + '</span></div></article>';
+      }).join('');
+
+      var skipped = r.skipped && r.skipped.length
+        ? '<div class="card" style="margin-top:12px"><p class="card-h">Regras que não concluíram (' +
+          r.skipped.length + ')</p><p class="card-s">Ausência de alerta não é ausência de problema. ' +
+          'Estas rodaram e pararam por falta de base — e dizem o que faltou.</p>' +
+          r.skipped.map(function (s) {
+            return '<p class="factor-x" style="margin:0 0 7px"><b style="color:var(--ink-2)">' +
+              esc(s.subject) + '</b> — ' + esc(s.reason) + '</p>';
+          }).join('') + '</div>'
+        : '';
+
+      return head + cards + skipped;
+    }
+
+    /* ================= ASSISTENTE ================= */
+
+    function viewChat() {
+      var head = '<div class="card" style="margin-bottom:14px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:11px 15px">' +
+        '<span class="chip chip--good">● Modelo local ativo</span>' +
+        '<span style="font-family:var(--font-mono);font-size:11px;color:var(--ink-3)">qwen2.5:14b</span>' +
+        '<span style="font-family:var(--font-mono);font-size:11px;color:var(--ink-3)">7 ferramentas de consulta</span>' +
+        '<span style="font-family:var(--font-mono);font-size:11px;color:var(--ink-3)">identidade resolvida no servidor</span>' +
+        '<span style="font-family:var(--font-mono);font-size:11px;color:var(--ink-3)">100% local</span></div>' +
+        '<p class="card-s" style="margin:0 0 16px">Transcrição literal de uma conversa real. ' +
+        'Cada resposta mostra as consultas que a alimentaram.</p>';
+
+      return head + D.chat.map(function (t) {
+        var chips = t.toolCalls.map(function (c) {
+          var cls = c.status === 'OK' ? '' : c.status === 'NO_DATA' ? 'chip--flag' : 'chip--flag';
+          var args = Object.keys(c.arguments || {}).map(function (k) {
+            return k + '=' + c.arguments[k];
+          }).join(', ');
+          return '<span class="chip ' + cls + '" title="' + esc(c.summary) + ' · ' + c.durationMs + 'ms">⚒ ' +
+            esc(c.name.replace('buscar_', '')) + (args ? '(' + esc(args) + ')' : '') + '</span>';
+        }).join('');
+
+        var badge = t.grounded
+          ? '<span class="chip chip--good">✓ ancorado em dados</span>'
+          : '<span class="chip">○ sem consulta com dado</span>';
+
+        return '<div class="turn"><div class="ask"><span>' + esc(t.question) + '</span></div>' +
+          '<div class="say">' + esc(t.reply) + '</div>' +
+          '<div class="meta">' + badge + chips +
+          '<span class="meta-note">' + (t.iterations > 2 ? t.iterations + ' voltas · ' : '') +
+          (t.latencyMs / 1000).toFixed(1) + 's · ' + esc(t.note) + '</span></div></div>';
+      }).join('');
+    }
+
+    /* ================= MONTAGEM ================= */
+
+    var VIEWS = {
+      overview: viewOverview, matches: viewMatches,
+      weapons: viewWeapons, recs: viewRecs, chat: viewChat
+    };
+    var built = {};
+
+    function show(name) {
+      Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (t) {
+        t.setAttribute('aria-selected', String(t.dataset.view === name));
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('.view'), function (v) {
+        v.hidden = v.dataset.view !== name;
+      });
+
+      if (!built[name]) {
+        var host = document.querySelector('.view[data-view="' + name + '"]');
+        host.innerHTML = VIEWS[name]();
+        built[name] = true;
+
+        if (name === 'overview') {
+          drawChart('kd');
+          document.getElementById('mtabs').addEventListener('click', function (e) {
+            var b = e.target.closest('.mt');
+            if (!b) return;
+            Array.prototype.forEach.call(this.querySelectorAll('.mt'), function (x) {
+              x.setAttribute('aria-pressed', String(x === b));
+            });
+            drawChart(b.dataset.metric);
+          });
+        }
+        if (name === 'matches') {
+          drawMatches();
+          document.getElementById('f-mode').addEventListener('change', drawMatches);
+          document.getElementById('f-result').addEventListener('change', drawMatches);
+        }
+        if (name === 'weapons') {
+          drawWeapons();
+          document.getElementById('f-scope').addEventListener('change', drawWeapons);
+        }
+      }
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (t) {
+      t.addEventListener('click', function () { show(t.dataset.view); });
+    });
+
+    show('overview');
+
+    /* ================= TEMA ================= */
+
+    var btn = document.getElementById('theme');
+    btn.addEventListener('click', function () {
+      var root = document.documentElement;
+      var now = root.getAttribute('data-theme');
+      var systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var effective = now || (systemDark ? 'dark' : 'light');
+      root.setAttribute('data-theme', effective === 'dark' ? 'light' : 'dark');
+      // O gráfico usa cores resolvidas em SVG inline; redesenha para acompanhar.
+      var pressed = document.querySelector('.mt[aria-pressed="true"]');
+      if (pressed) drawChart(pressed.dataset.metric);
+    });
+  })();
+</script>
