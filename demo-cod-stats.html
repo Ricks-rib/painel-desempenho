@@ -1323,6 +1323,17 @@
         }).join('') + '</tbody></table></div></div></div>';
     }
 
+    /**
+     * Exporta o consolidado por modo.
+     *
+     * Dois contextos de execução, dois caminhos de download:
+     *  - Arquivo aberto localmente (o caso principal): link âncora com Blob.
+     *  - Publicada como artifact no claude.ai: o sandbox bloqueia downloads
+     *    por link; ali o caminho é a capability `downloads`, que mostra uma
+     *    confirmação ao leitor. `.csv` é extensão do conjunto estendido e
+     *    pode não estar habilitada — nesse caso cai para `.txt`, que abre
+     *    no Excel do mesmo jeito (separador `;` preservado).
+     */
     function exportCsv() {
       var me = P().me;
       var rows = [
@@ -1336,14 +1347,35 @@
         return [MODE[r.mode], String(r.matches), String(r.wins), String(r.kd), String(r.winRate), String(r.accuracy), String(r.scorePerMinute)];
       }));
       var escCell = function (c) { return /[";\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; };
-      var csv = rows.map(function (r) { return r.map(escCell).join(';'); }).join('\r\n');
-      var blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url;
-      a.download = 'cod-stats-' + me.gamertag + '-' + days + 'd.csv';
-      a.click();
-      URL.revokeObjectURL(url);
+      var csv = '﻿' + rows.map(function (r) { return r.map(escCell).join(';'); }).join('\r\n');
+      var base = 'cod-stats-' + me.gamertag + '-' + days + 'd';
+
+      function anchorFallback() {
+        var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = base + '.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      if (typeof claude !== 'undefined' && claude && typeof claude.use === 'function') {
+        claude.use('downloads').then(function (dl) {
+          if (!dl) { anchorFallback(); return; }
+          return dl.save({ filename: base + '.csv', data: csv }).catch(function (e) {
+            if (e && e.code === 'declined') return; // decisão do leitor: não insistir
+            if (e && e.code === 'extension_not_enabled') {
+              return dl.save({ filename: base + '.txt', data: csv }).catch(function (e2) {
+                if (!e2 || e2.code !== 'declined') anchorFallback();
+              });
+            }
+            anchorFallback();
+          });
+        }).catch(anchorFallback);
+      } else {
+        anchorFallback();
+      }
     }
 
     /* ================= Recomendações ================= */
