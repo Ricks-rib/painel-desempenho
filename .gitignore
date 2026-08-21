@@ -1,0 +1,25 @@
+node_modules/
+dist/
+build/
+.turbo/
+
+# Banco local (SQLite) - reproduzivel via `pnpm db:reset`
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Ambiente
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Logs / editor / SO
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/

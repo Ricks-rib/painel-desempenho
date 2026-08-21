@@ -1,0 +1,312 @@
+// Schema do dashboard de estatisticas de Call of Duty.
+//
+// ---------------------------------------------------------------------------
+// DECISOES DE MODELAGEM
+// ---------------------------------------------------------------------------
+//
+// 1. Duas camadas de tabelas, de proposito.
+//
+//    TRANSACIONAL (fato bruto, granularidade maxima, so cresce):
+//      Match, MatchParticipant, MatchWeaponUsage
+//
+//    ANALITICA / read model (pre-agregada, reescrita pelo job de rollup):
+//      PlayerDailyStat, PlayerModeStat, PlayerWeaponStat
+//
+//    Motivo: a Visao Geral pede "K/D medio", "taxa de vitoria" e "top
+//    jogadores" -- agregacoes que, feitas direto sobre MatchParticipant,
+//    varrem a tabela quente inteira a cada carregamento de tela. Em SQLite
+//    local com ~10k linhas isso e irrelevante; em producao com milhoes, e o
+//    que derruba o sistema transacional. O read model aqui e o equivalente
+//    honesto e rodavel de uma materialized view / replica de leitura.
+//
+//    O custo assumido em troca: o dado do dashboard e eventualmente
+//    consistente. Por isso RollupRun existe e o endpoint /api/overview
+//    devolve SyncStatus -- a tela informa a idade do numero em vez de fingir
+//    tempo real.
+//
+// 2. Sem ENUM: o provider SQLite nao suporta. As listas canonicas vivem em
+//    @cod/shared (packages/shared/src/domain.ts) e sao validadas com Zod na
+//    borda HTTP. Migrando para Postgres, viram enums nativos.
+//
+// 3. Sem coluna calculada: K/D, precisao e SPM sao derivados em @cod/shared.
+//    Guardar K/D no banco criaria uma segunda fonte de verdade que dessincroniza.
+//    O banco guarda contadores (kills, deaths, shotsFired); razoes sao derivadas.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ===========================================================================
+// CATALOGO (dados de referencia, praticamente estaticos)
+// ===========================================================================
+
+model Player {
+  id        String   @id
+  gamertag  String   @unique
+  platform  String // Platform: PC | PLAYSTATION | XBOX
+  country   String
+  /// Usuario fixo simulado. Login real esta fora de escopo, mas a nocao de
+  /// "dono do dado" existe desde o inicio -- e ela que o backend injeta nas
+  /// ferramentas do assistente, nunca o LLM escolhendo de quem e o dado.
+  isOwner   Boolean  @default(false)
+  createdAt DateTime
+
+  participations MatchParticipant[]
+  loadouts       Loadout[]
+  dailyStats     PlayerDailyStat[]
+  modeStats      PlayerModeStat[]
+  weaponStats    PlayerWeaponStat[]
+
+  @@index([isOwner])
+  @@index([gamertag])
+  @@map("players")
+}
+
+model Weapon {
+  id       String @id
+  name     String @unique
+  category String // WeaponCategory
+
+  /// Parametros de balanceamento. Servem ao seed (gerar numeros coerentes com
+  /// o comportamento da arma) e ao motor de recomendacao, que compara o
+  /// desempenho do jogador com a linha de base esperada da arma em vez de
+  /// comparar armas de classes diferentes entre si.
+  baseAccuracy     Float // precisao esperada, 0-1
+  baseHeadshotRate Float // headshots por acerto, 0-1
+  ttkMs            Int // time-to-kill nominal em ms
+  magazineSize     Int
+  idealRangeM      Int
+
+  usages       MatchWeaponUsage[]
+  primaryFor   Loadout[]          @relation("PrimaryWeapon")
+  secondaryFor Loadout[]          @relation("SecondaryWeapon")
+  playerStats  PlayerWeaponStat[]
+
+  @@index([category])
+  @@map("weapons")
+}
+
+model GameMap {
+  id   String @id
+  name String @unique
+  size String // MapSize: SMALL | MEDIUM | LARGE
+
+  matches Match[]
+
+  @@map("maps")
+}
+
+model Loadout {
+  id                String   @id
+  playerId          String
+  name              String
+  primaryWeaponId   String
+  secondaryWeaponId String
+  /// JSON: string[]. SQLite nao tem tipo array; a serializacao fica isolada
+  /// no repositorio, o resto do sistema ve string[].
+  perks             String
+  equipment         String
+  createdAt         DateTime
+
+  player          Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  primaryWeapon   Weapon @relation("PrimaryWeapon", fields: [primaryWeaponId], references: [id])
+  secondaryWeapon Weapon @relation("SecondaryWeapon", fields: [secondaryWeaponId], references: [id])
+
+  participations MatchParticipant[]
+
+  @@index([playerId])
+  @@map("loadouts")
+}
+
+// ===========================================================================
+// TRANSACIONAL (fatos)
+// ===========================================================================
+
+model Match {
+  id          String   @id
+  mode        String // GameMode
+  mapId       String
+  startedAt   DateTime
+  durationSec Int
+  scoreTeamA  Int
+  scoreTeamB  Int
+  /// Momento em que a partida entrou no sistema. Num sistema real e o carimbo
+  /// do ingestor da API externa; aqui o seed o distribui de forma realista
+  /// (algumas partidas chegam com atraso) para o indicador de sincronizacao
+  /// da Visao Geral ter algo verdadeiro para mostrar.
+  syncedAt    DateTime
+
+  map          GameMap            @relation(fields: [mapId], references: [id])
+  participants MatchParticipant[]
+
+  @@index([startedAt])
+  @@index([syncedAt])
+  @@index([mode])
+  @@index([mapId])
+  @@map("matches")
+}
+
+model MatchParticipant {
+  id        String @id
+  matchId   String
+  playerId  String
+  loadoutId String?
+  team      String // Team: A | B
+  result    String // MatchResult: WIN | LOSS | DRAW
+
+  kills         Int
+  deaths        Int
+  assists       Int
+  score         Int
+  damageDealt   Int
+  shotsFired    Int
+  shotsHit      Int
+  headshots     Int
+  timePlayedSec Int
+
+  match        Match              @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  player       Player             @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  loadout      Loadout?           @relation(fields: [loadoutId], references: [id])
+  weaponUsages MatchWeaponUsage[]
+
+  /// Um jogador aparece uma unica vez por partida.
+  @@unique([matchId, playerId])
+  /// Indice composto: quase toda consulta filtra por jogador e ordena/recorta
+  /// por tempo. Sem ele, o detalhe do jogador vira full scan.
+  @@index([playerId, matchId])
+  @@index([loadoutId])
+  @@index([result])
+  @@map("match_participants")
+}
+
+model MatchWeaponUsage {
+  id            String @id
+  participantId String
+  weaponId      String
+
+  kills               Int
+  deathsWhileEquipped Int
+  shotsFired          Int
+  shotsHit            Int
+  headshots           Int
+  timeUsedSec         Int
+
+  participant MatchParticipant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  weapon      Weapon           @relation(fields: [weaponId], references: [id])
+
+  @@unique([participantId, weaponId])
+  @@index([weaponId])
+  @@map("match_weapon_usages")
+}
+
+// ===========================================================================
+// READ MODEL (reescrito pelo job de rollup, nunca pela aplicacao)
+// ===========================================================================
+
+/// Uma linha por jogador por dia. Alimenta os KPIs, o grafico de tendencia e o
+/// ranking de top jogadores sem tocar em match_participants.
+model PlayerDailyStat {
+  id       String   @id
+  playerId String
+  /// Meia-noite UTC do dia agregado.
+  day      DateTime
+
+  matches Int
+  wins    Int
+  losses  Int
+  draws   Int
+
+  kills         Int
+  deaths        Int
+  assists       Int
+  score         Int
+  shotsFired    Int
+  shotsHit      Int
+  headshots     Int
+  damageDealt   Int
+  timePlayedSec Int
+
+  player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@unique([playerId, day])
+  @@index([day])
+  @@map("player_daily_stats")
+}
+
+/// Uma linha por jogador por modo por dia. Sustenta a comparacao "seu K/D em
+/// Search & Destroy vem caindo" sem varrer o transacional.
+model PlayerModeStat {
+  id       String   @id
+  playerId String
+  mode     String // GameMode
+  day      DateTime
+
+  matches       Int
+  wins          Int
+  losses        Int
+  draws         Int
+  kills         Int
+  deaths        Int
+  assists       Int
+  score         Int
+  shotsFired    Int
+  shotsHit      Int
+  headshots     Int
+  timePlayedSec Int
+
+  player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@unique([playerId, mode, day])
+  @@index([playerId, mode])
+  @@index([day])
+  @@map("player_mode_stats")
+}
+
+/// Uma linha por jogador por arma por dia. Base do motor de recomendacao de
+/// loadout e da tela de Armas.
+model PlayerWeaponStat {
+  id       String   @id
+  playerId String
+  weaponId String
+  day      DateTime
+
+  matches             Int
+  kills               Int
+  deathsWhileEquipped Int
+  shotsFired          Int
+  shotsHit            Int
+  headshots           Int
+  timeUsedSec         Int
+
+  player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  weapon Weapon @relation(fields: [weaponId], references: [id])
+
+  @@unique([playerId, weaponId, day])
+  @@index([playerId, weaponId])
+  @@index([day])
+  @@map("player_weapon_stats")
+}
+
+/// Auditoria do job de rollup. Sem isto, "o numero esta errado" vira
+/// investigacao as cegas: nao se sabe se o job rodou, quando, nem sobre quais
+/// dias. Barato agora, caro de adicionar depois.
+model RollupRun {
+  id          String    @id
+  startedAt   DateTime
+  finishedAt  DateTime?
+  status      String // RUNNING | SUCCESS | FAILED
+  /// Janela de dias reprocessada.
+  fromDay     DateTime
+  toDay       DateTime
+  rowsWritten Int       @default(0)
+  durationMs  Int?
+  error       String?
+
+  @@index([startedAt])
+  @@map("rollup_runs")
+}

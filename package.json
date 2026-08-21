@@ -1,0 +1,24 @@
+{
+  "name": "cod-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Dashboard de estatisticas de Call of Duty multiplayer - projeto de portfolio de arquitetura",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter \"./apps/*\" dev",
+    "dev:api": "pnpm --filter @cod/api dev",
+    "dev:web": "pnpm --filter @cod/web dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "db:push": "pnpm --filter @cod/api db:push",
+    "db:seed": "pnpm --filter @cod/api db:seed",
+    "db:reset": "pnpm --filter @cod/api db:reset",
+    "db:studio": "pnpm --filter @cod/api db:studio",
+    "rollup": "pnpm --filter @cod/api rollup"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2"
+  }
+}

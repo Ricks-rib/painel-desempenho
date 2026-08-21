@@ -1,0 +1,132 @@
+@import 'tailwindcss';
+
+/**
+ * Mini design system.
+ *
+ * DECISAO: tema escuro unico, assumido de proposito.
+ *
+ * Nao e "dark mode por padrao com claro depois" -- e um compromisso. Um painel
+ * de estatisticas de shooter e consumido em ambiente escuro, e manter dois
+ * temas custa o dobro de decisoes de contraste para uma tela que ninguem vai
+ * abrir no claro. Suportar o tema claro depois e re-declarar este bloco de
+ * tokens sob uma media query: nenhum componente muda, porque nenhum componente
+ * usa cor literal.
+ *
+ * PALETA: os valores vem de uma paleta de referencia validada, com os passos
+ * escolhidos para superficie escura (nao um "flip" automatico do tema claro).
+ * A escala categorica foi verificada contra a superficie #141416 nos seis
+ * criterios -- faixa de luminosidade, piso de croma, separacao sob daltonismo
+ * (pior par adjacente ΔE 8.4), piso de visao normal (ΔE 19.3) e contraste
+ * minimo 3:1. Trocar um hex aqui exige revalidar; nao e escolha de gosto.
+ */
+@theme {
+  /* --- Superficies ------------------------------------------------------ */
+  --color-plane: #0d0d0e;
+  --color-surface: #141416;
+  --color-elevated: #1c1c1f;
+  --color-overlay: #232327;
+
+  /* --- Tinta ------------------------------------------------------------ */
+  --color-ink: #ffffff;
+  --color-ink-2: #c3c2b7;
+  --color-ink-muted: #898781;
+
+  /* --- Cromo de grafico ------------------------------------------------- */
+  --color-grid: #2c2c2a;
+  --color-axis: #383835;
+  --color-hairline: #26262a;
+
+  /* --- Escala categorica (ordem fixa, nunca ciclada) -------------------- */
+  --color-series-1: #3987e5;
+  --color-series-2: #d95926;
+  --color-series-3: #199e70;
+  --color-series-4: #c98500;
+  --color-series-5: #d55181;
+  --color-series-6: #008300;
+  --color-series-7: #9085e9;
+  --color-series-8: #e66767;
+
+  /* --- Escala sequencial (azul, claro -> escuro) ------------------------ */
+  --color-seq-100: #cde2fb;
+  --color-seq-200: #9ec5f4;
+  --color-seq-300: #6da7ec;
+  --color-seq-400: #3987e5;
+  --color-seq-500: #256abf;
+  --color-seq-600: #184f95;
+
+  /* --- Estado (reservado: nunca vira "serie 4") ------------------------- */
+  --color-good: #0ca30c;
+  --color-warning: #fab219;
+  --color-serious: #ec835a;
+  --color-critical: #d03b3b;
+
+  /* --- Acento da marca -------------------------------------------------- */
+  --color-accent: #d95926;
+
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --radius-card: 0.75rem;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background-color: var(--color-plane);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/**
+ * Numeros que se alinham verticalmente usam algarismos tabulares; numeros
+ * grandes e isolados (valor de indicador) ficam com os proporcionais, que sao
+ * mais legiveis fora de coluna.
+ */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Barra de rolagem discreta -- a padrao do Windows destoa da superficie. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-axis) transparent;
+}
+
+/* Foco visivel e consistente: navegacao por teclado nao pode ficar invisivel. */
+:focus-visible {
+  outline: 2px solid var(--color-series-1);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Respeita quem pediu menos animacao no sistema. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes pulse-subtle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.animate-pulse-subtle {
+  animation: pulse-subtle 1.8s ease-in-out infinite;
+}
