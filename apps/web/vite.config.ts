@@ -6,6 +6,18 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
+/**
+ * Portas configuraveis, com os mesmos padroes de sempre.
+ *
+ * Este painel e o BCB-dashboard nasceram com as mesmas portas (4000 e 5173).
+ * Sao repositorios separados, entao no uso normal isso nao incomoda -- mas
+ * quem clonar os dois para comparar sobe um e o outro morre com EADDRINUSE.
+ * O alvo do proxy precisava acompanhar: com ele fixo no codigo, mudar `PORT`
+ * na API so faria o frontend bater numa porta vazia.
+ */
+const WEB_PORT = Number(process.env.WEB_PORT ?? 5173);
+const API_PORT = Number(process.env.API_PORT ?? 4000);
+
 export default defineConfig({
   plugins: [react(), tailwindcss()],
 
@@ -16,7 +28,7 @@ export default defineConfig({
   },
 
   server: {
-    port: 5173,
+    port: WEB_PORT,
     /**
      * Proxy das chamadas de API para o backend.
      *
@@ -27,7 +39,7 @@ export default defineConfig({
      */
     proxy: {
       '/api': {
-        target: 'http://localhost:4000',
+        target: `http://localhost:${API_PORT}`,
         changeOrigin: true,
       },
     },

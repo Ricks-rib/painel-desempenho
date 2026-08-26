@@ -1,3 +1,9 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="Painel de desempenho com os dados reais congelados: visao geral, partidas, armas, recomendacoes e assistente." />
 <title>COD Stats — Demo</title>
 
 <style>
@@ -335,6 +341,28 @@
   .donut-center b { font-size: 24px; font-weight: 600; display: block; line-height: 1.1; }
   .donut-center span { font-size: 11px; color: var(--ink-muted); }
 
+  /* Tooltip dos graficos de linha.
+     Mesmo desenho do componente do app real (ChartTooltip.tsx): titulo com a
+     data, quadradinho colorido para a identidade da serie, e o numero em
+     tinta neutra -- valor pintado com a cor da serie fica ilegivel quando a
+     cor e escura o bastante para funcionar como marca. */
+  .chart { touch-action: none; }
+  .chart-cross { pointer-events: none; }
+  .chart-tip {
+    position: fixed; z-index: 60; pointer-events: none;
+    min-width: 10rem; padding: 8px 12px; border-radius: 6px;
+    background: var(--overlay); border: 1px solid var(--hairline);
+    box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.5);
+    opacity: 0; transition: opacity 0.1s;
+  }
+  .chart-tip[data-on="1"] { opacity: 1; }
+  .chart-tip p { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: var(--ink); }
+  .chart-tip .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 12px; }
+  .chart-tip .row span { display: flex; align-items: center; gap: 6px; color: var(--ink-muted); }
+  .chart-tip .row i { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+  .chart-tip .row b { color: var(--ink-2); font-weight: 500; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { .chart-tip { transition: none; } }
+
   .legend { flex: 1; min-width: 180px; display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
   .legend li { display: grid; grid-template-columns: 10px 1fr auto 48px; align-items: center; gap: 10px; font-size: 14px; color: var(--ink-2); }
   .legend i { width: 10px; height: 10px; border-radius: 3px; }
@@ -361,7 +389,10 @@
   .pill-tabs button:hover { color: var(--ink-2); }
   .pill-tabs button[aria-pressed="true"] { background: var(--overlay); color: var(--ink); }
 
-  .chart { width: 100%; height: auto; display: block; }
+  /* A altura e fixa e a largura preenche o card. O viewBox e reescrito em JS
+     para essa mesma largura em pixels (ver `ajustarGraficos`), entao a escala
+     e sempre 1 e nada dentro do SVG e ampliado. */
+  .chart { width: 100%; height: 250px; display: block; }
   .ax { font-size: 11px; fill: var(--ink-muted); font-family: var(--font); }
 
   .trend-cell { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; }
@@ -615,7 +646,8 @@
     display: flex; align-items: center; gap: 8px;
   }
 </style>
-
+</head>
+<body>
 <div class="app">
   <aside class="sidebar">
     <div class="logo">
@@ -798,7 +830,19 @@
       return r.split('/')[0];
     }
 
+    /* `render` reconstroi #page inteiro, entao os graficos da tela anterior
+       deixam de existir: o registro e zerado junto para nao crescer sem
+       limite ao longo da navegacao.
+
+       O ajuste vem DEPOIS da troca do innerHTML e antes da pintura: e o
+       primeiro instante em que da para medir a largura real do card. */
     function render() {
+      CHARTS = Object.create(null);
+      renderPagina();
+      ajustarGraficos();
+    }
+
+    function renderPagina() {
       var r = route();
       var section = r.split('/')[0];
 
@@ -873,11 +917,32 @@
       }).join('') + '</div>';
     }
 
-    function lineChart(points, key, fmt, domainMax) {
-      var W = 760, H = 250, PL = 48, PR = 14, PT = 12, PB = 26;
-      if (!points.length) return '<p class="card-sub" style="padding:40px 0;text-align:center">Sem partidas no período para montar a série.</p>';
+    /* ================= Grafico de linha =================
+       O SVG e desenhado na largura REAL do card, e nao numa largura fixa
+       esticada por CSS depois.
+
+       A diferenca importa porque o viewBox escala tudo junto: com viewBox de
+       760 dentro de um card de 1200, o texto dos eixos -- desenhado como
+       11px -- chega na tela com 17px. Nao e um grafico maior, e um grafico
+       com zoom. Travar a largura resolvia o zoom e criava o problema oposto,
+       um grafico pequeno perdido num card largo.
+
+       Medindo o card e desenhando naquela largura, a escala e sempre 1: o
+       grafico ocupa o espaco todo e cada elemento sai do tamanho em que foi
+       especificado. E o que o ResponsiveContainer faz no aplicativo real. */
+    var CHART_H = 250, CHART_PL = 48, CHART_PR = 14, CHART_PT = 12, CHART_PB = 26;
+    var CHART_W_PADRAO = 760;
+
+    /* Recalcula geometria e marcacao para uma largura. Guarda `x` e `y` no
+       registro, porque o tooltip precisa das mesmas funcoes para achar o
+       ponto sob o cursor -- se elas divergissem do desenho, a cruz apontaria
+       para um ponto e a caixa mostraria outro. */
+    function desenharChart(c, W) {
+      var H = CHART_H, PL = CHART_PL, PR = CHART_PR, PT = CHART_PT, PB = CHART_PB;
+      var points = c.points, key = c.key, fmt = c.fmt, col = c.col;
+
       var vals = points.map(function (p) { return p[key]; });
-      var max = domainMax || Math.max.apply(null, vals) * 1.08 || 1;
+      var max = c.domainMax || Math.max.apply(null, vals) * 1.08 || 1;
       var iw = W - PL - PR, ih = H - PT - PB;
       var x = function (n) { return PL + (points.length > 1 ? (n / (points.length - 1)) * iw : iw / 2); };
       var y = function (v) { return PT + ih - (v / max) * ih; };
@@ -900,15 +965,177 @@
       });
 
       var last = points[points.length - 1];
-      var COLORS = { kd: 'var(--s1)', accuracy: 'var(--s3)', scorePerMinute: 'var(--s4)', winRate: 'var(--s7)' };
-      var col = COLORS[key] || 'var(--s1)';
 
-      return '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Evolução no período">' +
-        grid +
+      c.W = W; c.PL = PL; c.PR = PR; c.x = x; c.y = y;
+
+      return grid +
         '<path d="' + path + '" fill="none" stroke="' + col + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' +
         '<circle cx="' + x(points.length - 1).toFixed(1) + '" cy="' + y(last[key]).toFixed(1) + '" r="4" fill="' + col + '" stroke="var(--surface)" stroke-width="2"/>' +
-        xl + '</svg>';
+        '<g class="chart-cross" hidden>' +
+          '<line y1="' + PT + '" y2="' + (H - PB) + '" stroke="var(--axis)" stroke-width="1"/>' +
+          '<circle r="4.5" fill="' + col + '" stroke="var(--surface)" stroke-width="2"/>' +
+        '</g>' + xl;
     }
+
+    /* Redesenha cada grafico na largura que o card acabou de assumir.
+       Chamada depois de cada render e no redimensionamento da janela. */
+    function ajustarGraficos() {
+      Object.keys(CHARTS).forEach(function (id) {
+        var svg = document.querySelector('svg.chart[data-chart="' + id + '"]');
+        if (!svg) { delete CHARTS[id]; return; }
+        var c = CHARTS[id];
+        /* `getBoundingClientRect` e nao `clientWidth`: em elemento SVG o
+           segundo tem historico de devolver 0 conforme o navegador. */
+        var W = Math.round(svg.getBoundingClientRect().width) ||
+          Math.round(svg.parentNode.getBoundingClientRect().width) || CHART_W_PADRAO;
+        if (W < 320) W = 320;
+        if (W === c.W) return;
+        svg.setAttribute('viewBox', '0 0 ' + W + ' ' + CHART_H);
+        svg.innerHTML = desenharChart(c, W);
+      });
+    }
+
+    function lineChart(points, key, fmt, domainMax) {
+      if (!points.length) return '<p class="card-sub" style="padding:40px 0;text-align:center">Sem partidas no período para montar a série.</p>';
+
+      var COLORS = { kd: 'var(--s1)', accuracy: 'var(--s3)', scorePerMinute: 'var(--s4)', winRate: 'var(--s7)' };
+
+      /* O grafico e registrado para poder ser redesenhado na largura real
+         assim que estiver no DOM, e para o tooltip achar o ponto sob o
+         cursor. `fmt` e uma funcao, entao nao daria para guardar isso num
+         atributo do elemento. */
+      var id = 'ch' + ++CHART_SEQ;
+      var c = CHARTS[id] = {
+        points: points, key: key, fmt: fmt, domainMax: domainMax,
+        col: COLORS[key] || 'var(--s1)',
+        label: METRIC_LABELS[key] || key,
+      };
+
+      /* Primeira passada numa largura provisoria: aqui o elemento ainda nao
+         existe, entao nao ha o que medir. `ajustarGraficos()` corrige logo
+         depois do render, antes de o navegador pintar. */
+      var html = desenharChart(c, CHART_W_PADRAO);
+      return '<svg class="chart" data-chart="' + id + '" viewBox="0 0 ' + CHART_W_PADRAO + ' ' + CHART_H +
+        '" role="img" aria-label="Evolução no período">' + html + '</svg>';
+    }
+
+    /* ================= Tooltip dos graficos =================
+       Um grafico em HTML e interativo por natureza; nao aproveitar isso
+       desperdica o meio. O valor exato vai no hover, o que permite manter o
+       grafico limpo -- sem rotulo em cima de cada ponto, que e o que polui a
+       leitura da forma geral.
+
+       O ouvinte fica no documento, e nao em cada <svg>: a tela inteira e
+       redesenhada a cada troca de rota ou de filtro, e reatar ouvinte a cada
+       render e a forma classica de vazar memoria e perder o handler. */
+    var CHART_SEQ = 0;
+    var CHARTS = Object.create(null);
+    var METRIC_LABELS = {
+      kd: 'K/D', accuracy: 'Precisão',
+      scorePerMinute: 'Score por minuto', winRate: 'Taxa de vitória',
+    };
+
+    function chartTip() {
+      var t = document.getElementById('chart-tip');
+      if (!t) {
+        t = document.createElement('div');
+        t.id = 'chart-tip';
+        t.className = 'chart-tip';
+        t.setAttribute('role', 'status');
+        document.body.appendChild(t);
+      }
+      return t;
+    }
+
+    /* O grafico sob o cursor no ultimo movimento.
+       Guardar isso evita depender de `mouseleave`: esse evento dispara ao
+       sair de QUALQUER filho do <svg> -- da linha, de um texto do eixo --
+       ainda que o cursor continue dentro do grafico, e o resultado seria a
+       cruz piscando enquanto a pessoa move o mouse sobre a serie. */
+    var svgAtivo = null;
+
+    function esconderTip() {
+      chartTip().removeAttribute('data-on');
+      if (svgAtivo) {
+        var g = svgAtivo.querySelector('.chart-cross');
+        if (g) g.setAttribute('hidden', '');
+        svgAtivo = null;
+      }
+    }
+
+    document.addEventListener('mousemove', function (e) {
+      var svg = e.target && e.target.closest ? e.target.closest('svg.chart') : null;
+      if (!svg) { esconderTip(); return; }
+      svgAtivo = svg;
+
+      var c = CHARTS[svg.getAttribute('data-chart')];
+      if (!c || !c.points.length) return;
+
+      /* O SVG escala pelo viewBox, entao a coordenada do cursor precisa
+         voltar para o sistema interno antes de virar indice. */
+      var caixa = svg.getBoundingClientRect();
+      var escala = c.W / caixa.width;
+      var xv = (e.clientX - caixa.left) * escala;
+
+      var iw = c.W - c.PL - c.PR;
+      var passo = c.points.length > 1 ? iw / (c.points.length - 1) : iw;
+      var n = Math.round((xv - c.PL) / passo);
+      n = Math.max(0, Math.min(c.points.length - 1, n));
+
+      var p = c.points[n];
+      var px = c.x(n), py = c.y(p[c.key]);
+
+      var g = svg.querySelector('.chart-cross');
+      if (g) {
+        g.removeAttribute('hidden');
+        g.querySelector('line').setAttribute('x1', px);
+        g.querySelector('line').setAttribute('x2', px);
+        g.querySelector('circle').setAttribute('cx', px);
+        g.querySelector('circle').setAttribute('cy', py);
+      }
+
+      var partes = String(p.day).split('-');
+      var t = chartTip();
+      t.innerHTML =
+        '<p>' + partes[2] + '/' + partes[1] + '/' + partes[0] + '</p>' +
+        '<div class="row"><span><i style="background:' + c.col + '"></i>' + esc(c.label) + '</span>' +
+        '<b>' + esc(c.fmt(p[c.key])) + '</b></div>' +
+        (p.matches !== undefined
+          ? '<div class="row"><span>Partidas</span><b>' + p.matches + '</b></div>'
+          : '');
+      t.setAttribute('data-on', '1');
+
+      /* Vira para a esquerda quando nao cabe: um tooltip cortado pela borda
+         da janela e pior que nenhum. */
+      var larg = t.offsetWidth, alt = t.offsetHeight;
+      var ex = caixa.left + (px / escala) + 14;
+      if (ex + larg > window.innerWidth - 8) ex = caixa.left + (px / escala) - larg - 14;
+      var ey = caixa.top + (py / escala) - alt / 2;
+      ey = Math.max(8, Math.min(window.innerHeight - alt - 8, ey));
+      t.style.left = ex + 'px';
+      t.style.top = ey + 'px';
+    });
+
+    /* O tooltip e `position: fixed` e so se reposiciona quando o mouse mexe.
+       Rolar a pagina com o cursor parado deslocaria o grafico embaixo dele e
+       deixaria a caixa apontando para o lugar errado -- pior que nao mostrar
+       nada, porque continua parecendo correta. */
+    window.addEventListener('scroll', esconderTip, { passive: true, capture: true });
+    window.addEventListener('blur', esconderTip);
+
+    /* Redimensionar a janela muda a largura do card, e o grafico precisa ser
+       redesenhado naquela largura -- nao esticado. O quadro de animacao
+       agrupa a rajada de eventos que o arrasto da borda produz. */
+    var ajusteAgendado = false;
+    window.addEventListener('resize', function () {
+      if (ajusteAgendado) return;
+      ajusteAgendado = true;
+      requestAnimationFrame(function () {
+        ajusteAgendado = false;
+        esconderTip();
+        ajustarGraficos();
+      });
+    });
 
     /* ================= Visão Geral ================= */
 
@@ -1731,3 +1958,5 @@
     render();
   })();
 </script>
+</body>
+</html>

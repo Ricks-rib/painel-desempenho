@@ -1,8 +1,8 @@
 {
-  "name": "cod-dashboard",
+  "name": "painel-desempenho",
   "version": "0.1.0",
   "private": true,
-  "description": "Dashboard de estatisticas de Call of Duty multiplayer - projeto de portfolio de arquitetura",
+  "description": "Painel analitico com read model pre-agregado, motor de recomendacao por regra de negocio e assistente ancorado em dados reais",
   "engines": {
     "node": ">=20"
   },

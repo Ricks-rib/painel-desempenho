@@ -8,6 +8,8 @@
     "start": "tsx src/server.ts",
     "build": "pnpm typecheck",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "//postinstall": "O client do Prisma e gerado dentro de node_modules, entao um install limpo o apaga. Sem isto, `pnpm install && pnpm dev` falha com 'does not provide an export named PrismaClient' -- erro que nao diz o que fazer.",
+    "postinstall": "prisma generate",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",

@@ -1,5 +1,14 @@
 # COD Stats — painel de desempenho com IA aplicada
 
+**[▶ Abrir o painel](https://ricks-rib.github.io/painel-desempenho/painel.html)**  ·
+**[📄 Ler o dossiê](https://ricks-rib.github.io/painel-desempenho/dossie.html)**
+
+*Ambos abrem no navegador, sem instalar nada. O painel traz os dados reais congelados,
+com os filtros e o assistente funcionando; o dossiê traz as decisões de arquitetura e
+os três defeitos encontrados durante a construção.*
+
+---
+
 Dashboard de estatísticas de partidas de Call of Duty multiplayer, com motor de
 recomendação por regra de negócio e assistente conversacional ancorado em dados
 reais.
